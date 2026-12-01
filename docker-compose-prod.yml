@@ -40,7 +40,7 @@ services:
     logging: *journald
     restart: unless-stopped
   db:
-    image: postgres:16.15
+    image: postgres:16.16
     environment:
       # The superuser, for backups and maintenance only
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
@@ -59,7 +59,7 @@ services:
     logging: *journald
     restart: unless-stopped
   redis:
-    image: redis:8.10-alpine
+    image: redis:8.12-alpine
     # The password goes into a config file inside the container, not onto the command
     # line, where `ps` on the host would show it. Without the image's entrypoint nothing
     # switches to the redis user, hence `user`.
