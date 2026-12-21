@@ -248,13 +248,13 @@ Lines from the `security` logger record who did what, and from which address:
 
 `user`, `owner` and `invitation` are ids: look them up in the admin. Changes made in the admin itself are in its own *History*, not here.
 
-**Set how long the journal is kept.** It holds the logs of the whole server, and the lines contain IP addresses, so decide on a period. Once, on the server:
+**Set how long the journal is kept.** It holds the logs of the whole server, and the lines contain IP addresses (personal data), so decide on a period and keep it short. Make the size limit generous enough that the time limit is what normally removes old lines; otherwise a burst of logs (from any app on the server) deletes them early. The values in effect are in the server's `/etc/systemd/journald.conf`, not in this repo; check them with `grep -v '^#' /etc/systemd/journald.conf`. For example, once, on the server:
 
 ```ini
-# /etc/systemd/journald.conf on the server (not a file in this repo)
+# /etc/systemd/journald.conf (example values)
 [Journal]
 SystemMaxUse=1G
-MaxRetentionSec=3month
+MaxRetentionSec=30d
 ```
 
 ```bash
