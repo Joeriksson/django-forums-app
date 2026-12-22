@@ -35,5 +35,14 @@ def test_wide_table_in_a_post_scrolls_by_itself():
     assert table['overflow-x'] == 'auto'
 
 
+def test_wide_table_can_have_keyboard_focus():
+    # Safari doesn't focus a scrolling box by itself: thread.js makes it focusable
+    script = (CSS.parent / 'js' / 'thread.js').read_text()
+    tables = script.split("querySelectorAll('.prose table')", 1)[1]
+    assert 'table.tabIndex = 0' in tables
+    # Before the script stops where there is no clipboard
+    assert script.index('table.tabIndex') < script.index('if (!navigator.clipboard)')
+
+
 def test_monogram_keeps_its_size_beside_a_long_name():
     assert rule('base.css', '.monogram')['flex'] == 'none'
