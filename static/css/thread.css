@@ -171,7 +171,6 @@
     font-family: var(--serif);
     font-size: var(--size-reading);
     line-height: 1.65;
-    overflow-wrap: break-word;
 }
 
 .prose > :last-child {
@@ -245,6 +244,10 @@
 }
 
 .prose table {
+    /* Wider than the post: it scrolls by itself, not the page */
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
     font-family: var(--sans);
     font-size: var(--size-body);
 }

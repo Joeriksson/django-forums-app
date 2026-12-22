@@ -108,6 +108,9 @@ body {
     font-family: var(--sans);
     font-size: var(--size-body);
     line-height: 1.5;
+    /* A word or address too long for its line breaks, so it never widens the page.
+       "anywhere", not "break-word": it also lets grid and flex items shrink */
+    overflow-wrap: anywhere;
 }
 
 h1,
@@ -192,8 +195,10 @@ img {
     height: auto;
 }
 
+/* Columns keep their words whole; a wide table in a post scrolls (thread.css) */
 table {
     border-collapse: collapse;
+    overflow-wrap: break-word;
 }
 
 th,
@@ -1141,6 +1146,7 @@ textarea {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    flex: none;
     min-width: 1.75rem;
     height: 1.75rem;
     padding: 0 0.3rem;
