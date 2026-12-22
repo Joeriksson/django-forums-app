@@ -1,4 +1,5 @@
-// The thread page: colour the code blocks in posts (highlight.js) and give each a Copy button
+// The thread page: colour the code blocks in posts (highlight.js), give each a Copy button,
+// and let the keyboard reach wide tables
 (function () {
     // The button's texts, translated, come from the script tag (thread_detail.html)
     var text = document.currentScript.dataset;
@@ -6,6 +7,21 @@
     document.querySelectorAll('pre code').forEach(function (block) {
         hljs.highlightElement(block);
     });
+
+    // A table wider than its post scrolls sideways. Safari gives it no keyboard focus by
+    // itself, so the arrow keys couldn't reach its last columns. Again when the width changes
+    var tables = document.querySelectorAll('.prose table');
+    function letWideTablesHaveFocus() {
+        tables.forEach(function (table) {
+            if (table.scrollWidth > table.clientWidth) {
+                table.tabIndex = 0;
+            } else {
+                table.removeAttribute('tabindex');
+            }
+        });
+    }
+    letWideTablesHaveFocus();
+    window.addEventListener('resize', letWideTablesHaveFocus);
 
     // navigator.clipboard exists only on https and localhost: elsewhere no button
     if (!navigator.clipboard) {
