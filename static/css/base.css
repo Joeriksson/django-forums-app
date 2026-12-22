@@ -626,20 +626,23 @@ textarea {
     min-width: 10rem;
 }
 
-/* On a phone the header wraps, and the flag may end up anywhere on its line: there the
-   choices open at the left edge of the navigation, under the flag's line */
-@media (max-width: 40rem) {
-    .site-nav {
+/* Where the header may wrap, a menu's name or flag can end up anywhere on its line, and a
+   menu opening from it would leave the screen. There both menus open under their line, as
+   wide as the page. The width is the page's plus room for a long name's wrapped line. */
+@media (max-width: 56rem) {
+    .site-header__row {
         position: relative;
     }
 
-    .language-menu {
+    .menu {
         position: static;
     }
 
+    .menu__items,
     .language-menu .menu__items {
-        right: auto;
-        left: 0;
+        right: 1.25rem;
+        left: 1.25rem;
+        min-width: 0;
     }
 }
 
