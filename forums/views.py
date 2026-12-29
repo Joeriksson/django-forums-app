@@ -378,7 +378,8 @@ class ThreadSubscription(LoginRequiredMixin, View):
             thread=thread, user=request.user
         ).delete()
         if not deleted:
-            Subscription.objects.create(thread=thread, user=request.user)
+            # A double click sends two of these at once: the row may be there by now
+            Subscription.objects.get_or_create(thread=thread, user=request.user)
         return HttpResponseRedirect(thread_page_url(thread.pk, request.POST.get('page')))
 
 
