@@ -12,12 +12,27 @@ from django.utils.translation import gettext
 # and line and paragraph separators. The zero-width joiners are among them, though some
 # scripts use them in names: they would make two names that look the same differ.
 HIDDEN_CATEGORIES = {'Cc', 'Cf', 'Zl', 'Zp'}
-# Shown as nothing, though Unicode calls them letters, marks or symbols
-HIDDEN_CHARACTERS = set('\u034f\u115f\u1160\u17b4\u17b5\u2800\u3164\uffa0')
+# Shown as nothing, though Unicode calls them letters, marks or symbols, or has not given
+# them out: the rest of its Default_Ignorable_Code_Point, and the braille blank
+HIDDEN_RANGES = (
+    (0x034F, 0x034F),
+    (0x115F, 0x1160),  # Hangul fillers, like 3164 and FFA0
+    (0x17B4, 0x17B5),
+    (0x180B, 0x180F),  # Mongolian variation selectors
+    (0x2065, 0x2065),
+    (0x2800, 0x2800),
+    (0x3164, 0x3164),
+    (0xFE00, 0xFE0F),  # Variation selectors; some keyboards add one to an emoji
+    (0xFFA0, 0xFFA0),
+    (0xFFF0, 0xFFF8),
+    (0xE0000, 0xE0FFF),  # Tags and more variation selectors
+)
 
 
 def is_hidden(character):
-    return character in HIDDEN_CHARACTERS or unicodedata.category(character) in HIDDEN_CATEGORIES
+    return unicodedata.category(character) in HIDDEN_CATEGORIES or any(
+        first <= ord(character) <= last for first, last in HIDDEN_RANGES
+    )
 
 
 def looks_like_a_member_number(name):

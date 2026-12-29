@@ -255,6 +255,10 @@ BAD_NAMES = {
     'punctuation only': ('.', '-'),
     'a member number': ('Member 2', ''),
     'a member number over both fields': ('member', '2'),
+    'a member number and a variation selector': ('Member 2\ufe0f', ''),
+    'a variation selector from the later range': ('Anna\U000e0100', ''),
+    'a Mongolian variation selector': ('Anna\u180b', ''),
+    'a character left unassigned, to be ignored': ('Anna\u2065', ''),
     'a member number in Swedish': ('Medlem  2', ''),
     'a member number without the space': ('Member2', ''),
     'a member number in wide characters': ('\uff2dember \uff12', ''),
@@ -285,6 +289,13 @@ def test_the_profile_refuses_a_misleading_name(client, member, first, last):
 @bad_names
 def test_a_misleading_github_name_is_not_taken(github_login, first, last):
     github_login(EMAIL, name=f'{first} {last}')
+
+    assert not new_member().has_profile_name
+
+
+def test_a_github_name_is_checked_as_shortened(github_login):
+    # Only dots are left of it
+    github_login(EMAIL, name='.' * 100 + 'A')
 
     assert not new_member().has_profile_name
 

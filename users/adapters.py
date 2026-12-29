@@ -91,12 +91,14 @@ class SocialAccountAdapter(DefaultSocialAccountAdapter):
             profile = user.profile
             limit = profile._meta.get_field('first_name').max_length
             first, _space, last = name.partition(' ')
+            # Before the check, which is about the name as it will be shown
+            first, last = first[:limit], last[:limit]
             try:
                 validate_name(first, last)
             except ValidationError:
                 # As without one: the member gives a name on their profile
                 return user
-            profile.first_name, profile.last_name = first[:limit], last[:limit]
+            profile.first_name, profile.last_name = first, last
             profile.save(update_fields=['first_name', 'last_name'])
         return user
 
