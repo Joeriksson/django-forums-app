@@ -15,6 +15,7 @@ from pages.models import SiteSettings
 
 from .encryption import decrypt_secret, encrypt_secret
 from .models import Invitation
+from .names import validate_name
 
 logger = logging.getLogger(__name__)
 
@@ -90,6 +91,11 @@ class SocialAccountAdapter(DefaultSocialAccountAdapter):
             profile = user.profile
             limit = profile._meta.get_field('first_name').max_length
             first, _space, last = name.partition(' ')
+            try:
+                validate_name(first, last)
+            except ValidationError:
+                # As without one: the member gives a name on their profile
+                return user
             profile.first_name, profile.last_name = first[:limit], last[:limit]
             profile.save(update_fields=['first_name', 'last_name'])
         return user

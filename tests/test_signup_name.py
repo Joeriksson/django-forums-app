@@ -240,3 +240,69 @@ def test_an_account_made_without_signup_still_has_no_name():
     user = get_user_model().objects.create_superuser(username='root', email='root@example.com', password='x')
 
     assert user.display_name == f'Member {user.pk}'
+
+
+# Names that can't be seen, or that pretend to be somebody
+
+BAD_NAMES = {
+    'a zero-width space': ('\u200b', ''),
+    'a hangul filler, a letter that shows as nothing': ('\u3164', ''),
+    'a braille blank': ('\u2800', ''),
+    'a hidden character in a name': ('An\u200bna', 'Berg'),
+    'reversed text': ('\u202eannA', ''),
+    'hidden in the last name': ('Anna', 'Berg\u2060'),
+    'a control character': ('An\x07na', ''),
+    'punctuation only': ('.', '-'),
+    'a member number': ('Member 2', ''),
+    'a member number over both fields': ('member', '2'),
+    'a member number in Swedish': ('Medlem  2', ''),
+    'a member number without the space': ('Member2', ''),
+    'a member number in wide characters': ('\uff2dember \uff12', ''),
+}
+bad_names = pytest.mark.parametrize('first, last', BAD_NAMES.values(), ids=BAD_NAMES.keys())
+
+
+@bad_names
+def test_signup_refuses_a_misleading_name(client, first, last):
+    resp = sign_up(client, first_name=first, last_name=last)
+
+    assert resp.status_code == 200
+    assert resp.context['form'].errors
+    assert not get_user_model().objects.exists()
+
+
+@bad_names
+def test_the_profile_refuses_a_misleading_name(client, member, first, last):
+    client.force_login(member)
+
+    resp = save_profile(client, member, first_name=first, last_name=last)
+
+    assert resp.context['form'].errors
+    member.profile.refresh_from_db()
+    assert member.profile.first_name == 'Anna'
+
+
+@bad_names
+def test_a_misleading_github_name_is_not_taken(github_login, first, last):
+    github_login(EMAIL, name=f'{first} {last}')
+
+    assert not new_member().has_profile_name
+
+
+@pytest.mark.parametrize(
+    'first, last',
+    [
+        ('Åsa-Maria', "O'Neil"),
+        ('Åsa-Maria O\'Neil', ''),
+        ('李', ''),
+        ('محمد', 'علي'),
+        ('Zoë', 'von der Berg 3'),
+        ('Member', 'Berg'),
+        ('X2', ''),
+        ('Anna', '\U0001f33b'),
+    ],
+)
+def test_ordinary_names_are_accepted(client, member, first, last):
+    client.force_login(member)
+
+    assert save_profile(client, member, first_name=first, last_name=last).status_code == 302

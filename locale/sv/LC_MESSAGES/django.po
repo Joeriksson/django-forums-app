@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: django-forums-app\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 18:29+0000\n"
+"POT-Creation-Date: 2026-12-29 18:31+0000\n"
 "PO-Revision-Date: 2026-10-06 17:30+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -52,7 +52,7 @@ msgstr "Länk: %(url)s"
 msgid "Turn these mails off on your profile: %(url)s"
 msgstr "Stäng av de här mejlen på din profil: %(url)s"
 
-#: conversations/views.py users/models.py
+#: conversations/views.py users/models.py users/names.py
 #, python-format
 msgid "Member %(id)s"
 msgstr "Medlem %(id)s"
@@ -1192,6 +1192,18 @@ msgstr "Registrera dig med den inbjudna adressen: %(email)s"
 #: users/forms.py
 msgid "Your invitation is for this address."
 msgstr "Din inbjudan gäller den här adressen."
+
+#: users/names.py
+msgid "The name has a character that is not visible. Type it again."
+msgstr "Namnet innehåller ett tecken som inte syns. Skriv det igen."
+
+#: users/names.py
+msgid "The name needs at least one letter or digit."
+msgstr "Namnet behöver minst en bokstav eller siffra."
+
+#: users/names.py
+msgid "This looks like the name of a member without a name. Choose another."
+msgstr "Det här ser ut som namnet på en medlem utan namn. Välj ett annat."
 
 #: users/security.py
 msgid ""
