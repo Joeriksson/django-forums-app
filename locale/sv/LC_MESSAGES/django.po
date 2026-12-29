@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: django-forums-app\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 18:28+0000\n"
+"POT-Creation-Date: 2026-12-29 18:29+0000\n"
 "PO-Revision-Date: 2026-10-06 17:30+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -47,6 +47,11 @@ msgstr "%(name)s har skickat ett meddelande till dig."
 msgid "Url: %(url)s"
 msgstr "Länk: %(url)s"
 
+#: conversations/tasks.py
+#, python-format
+msgid "Turn these mails off on your profile: %(url)s"
+msgstr "Stäng av de här mejlen på din profil: %(url)s"
+
 #: conversations/views.py users/models.py
 #, python-format
 msgid "Member %(id)s"
@@ -60,7 +65,9 @@ msgstr "Du skickar meddelanden för snabbt. Vänta en stund och försök igen."
 msgid ""
 "You have started too many new conversations today. You can still write to "
 "members you already have a conversation with."
-msgstr "Du har startat för många nya konversationer i dag. Du kan fortfarande skriva till medlemmar som du redan har en konversation med."
+msgstr ""
+"Du har startat för många nya konversationer i dag. Du kan fortfarande skriva "
+"till medlemmar som du redan har en konversation med."
 
 #: conversations/views.py
 msgid "The message was reported to the moderators."
@@ -248,6 +255,10 @@ msgstr "GitHub-adress"
 #: forums/models.py
 msgid "signature"
 msgstr "signatur"
+
+#: forums/models.py
+msgid "mail me about new direct messages"
+msgstr "mejla mig om nya direktmeddelanden"
 
 #: forums/tasks.py
 msgid "New post in a thread you subscribe to"

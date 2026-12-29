@@ -190,6 +190,31 @@ def test_an_account_deactivated_during_the_wait_gets_no_mail(anna, bo, write, ma
     assert mailoutbox == []
 
 
+def test_a_member_can_turn_these_mails_off(client, anna, bo, write, mailoutbox):
+    client.force_login(bo)
+    url = reverse('user_profile_edit', args=[bo.profile.pk])
+    fields = client.get(url).context['form'].initial
+    assert fields['message_mails'] is True
+    # An unticked box isn't sent
+    client.post(url, {'first_name': 'Bo', 'gender': fields['gender']})
+
+    message = write(anna, bo)
+    send_message_mail_task(message.pk)
+
+    assert mailoutbox == []
+    # The envelope still tells
+    assert Notification.objects.get(user=bo).read is False
+
+
+def test_the_mail_tells_where_to_turn_it_off(anna, bo, write, mailoutbox, settings):
+    message = write(anna, bo)
+
+    send_message_mail_task(message.pk)
+
+    url = reverse('user_profile_edit', args=[bo.profile.pk])
+    assert f'{settings.SITE_URL}{url}' in mailoutbox[0].body
+
+
 def test_a_sender_deactivated_during_the_wait_mails_nobody(anna, bo, write, mailoutbox):
     message = write(anna, bo)
     anna.is_active = False
