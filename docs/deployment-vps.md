@@ -43,7 +43,12 @@ Add a site block to the Caddyfile:
 
 ```caddyfile
 forum.example.com {
-	reverse_proxy forum-web:8000
+	request_body {
+		max_size 1MB
+	}
+	reverse_proxy forum-web:8000 {
+		request_buffers 2MB
+	}
 }
 ```
 
@@ -51,6 +56,8 @@ Use `forum-web`, not `web`: if the proxy is on other apps' networks as well, `we
 
 That is all the app needs:
 
+- **`request_buffers`:** Caddy waits for the whole form before it passes the request on. The app handles only a few requests at a time (2 workers with 4 threads each), so a visitor on a slow connection shouldn't occupy one of them while sending. Keep it larger than `max_size`.
+- **`max_size`:** a larger request gets a 413 from Caddy. The longest text a member can post is about 240 kB as a form, and the site has no uploads.
 - **HTTPS and HTTP→HTTPS redirects:** Caddy handles both automatically for the domain.
 - **`X-Forwarded-Proto`:** Caddy sends it by default. Django relies on it (`SECURE_PROXY_SSL_HEADER`) to know the request was HTTPS. Without it, `SECURE_SSL_REDIRECT` causes a redirect loop.
 - **Content Security Policy:** the app sends the `Content-Security-Policy` header itself. Don't add one in the proxy: with two policies the browser applies both, and anything either one forbids is blocked.
