@@ -4,6 +4,8 @@ replies are searched together as one list (a UNION), so it can be sorted and pag
 objects for one page are loaded afterwards, with the matched words marked.
 """
 
+import secrets
+
 from django.contrib.postgres.search import SearchHeadline, SearchQuery, SearchRank
 from django.db.models import (
     CharField,
@@ -15,7 +17,6 @@ from django.db.models import (
     Subquery,
     Value,
 )
-from django.db.models.functions import Replace
 from django.utils.html import strip_tags
 from django.utils.safestring import mark_safe
 from django.utils.text import Truncator
@@ -29,9 +30,15 @@ from .models import (
     Thread,
 )
 
-# PostgreSQL marks the matched words with these (Unicode private use characters, which no
-# text needs); they become <mark> tags only after the text has been escaped
-START, STOP = '\ue000', '\ue001'
+
+def new_markers():
+    """
+    What PostgreSQL puts before and after a matched word; they become <mark> tags only
+    after the text has been escaped. New for each search, so a member can't type them,
+    not even as a character reference that turns into one when the Markdown is rendered.
+    """
+    token = secrets.token_hex(8)
+    return f'\ue000{token}\ue001', f'\ue001{token}\ue000'
 
 
 def search_query(data):
@@ -89,8 +96,9 @@ def load(rows, posts_per_page, query=None):
     threads = Thread.objects.select_related('forum', 'user__profile')
     posts = Post.objects.select_related('thread__forum', 'user__profile')
     if query:
-        threads = threads.annotate(text_marked=_headline('text', query))
-        posts = posts.annotate(text_marked=_headline('text', query))
+        markers = new_markers()
+        threads = threads.annotate(text_marked=_headline('text', query, *markers))
+        posts = posts.annotate(text_marked=_headline('text', query, *markers))
     threads = threads.in_bulk([row['id'] for row in rows if row['kind'] == 'thread'])
     # The replies up to and including this one, in the thread page's order
     position = (
@@ -109,21 +117,19 @@ def load(rows, posts_per_page, query=None):
         post.thread_page = (post.position - 1) // posts_per_page + 1
     for result in [*threads.values(), *posts.values()]:
         if query:
-            result.excerpt = _marked(_plain(result.text_marked))
+            result.excerpt = _marked(_plain(result.text_marked), *markers)
         else:
             result.excerpt = mark_safe(Truncator(_plain(result.text[:400])).chars(160))
     return [(threads if row['kind'] == 'thread' else posts)[row['id']] for row in rows]
 
 
-def _headline(field, query):
-    # Marker characters a member typed are dropped first, so every marker is PostgreSQL's
-    text = Replace(Replace(F(field), Value(START), Value('')), Value(STOP), Value(''))
+def _headline(field, query, start, stop):
     return SearchHeadline(
-        text,
+        field,
         query,
         config=SEARCH_CONFIG,
-        start_sel=START,
-        stop_sel=STOP,
+        start_sel=start,
+        stop_sel=stop,
         max_words=30,
         min_words=15,
         max_fragments=2,
@@ -136,6 +142,6 @@ def _plain(markdown_text):
     return strip_tags(render_markdown(markdown_text))
 
 
-def _marked(escaped_text):
+def _marked(escaped_text, start, stop):
     """Escaped text with PostgreSQL's markers turned into <mark> tags."""
-    return mark_safe(escaped_text.replace(START, '<mark>').replace(STOP, '</mark>'))
+    return mark_safe(escaped_text.replace(start, '<mark>').replace(stop, '</mark>'))
