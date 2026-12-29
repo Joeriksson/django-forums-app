@@ -2,6 +2,8 @@ import pytest
 from django.contrib.auth.models import Group
 from django.urls import reverse
 
+from forums.models import Thread
+
 IP = '203.0.113.7'
 
 
@@ -160,3 +162,51 @@ def test_changes_to_own_content_through_the_api_are_not_logged(
     assert client.delete(f'/api/threads/{thread.pk}/').status_code == 204
 
     assert security_log() == []
+
+
+# An author deleting their own thread, with what others wrote in it
+
+
+@pytest.fixture
+def author_client(client, author):
+    # A session, for the site and the API alike
+    client.force_login(author)
+    client.defaults['REMOTE_ADDR'] = IP
+    return client
+
+
+@pytest.fixture(params=['site', 'api'])
+def delete_thread(request, author_client):
+    def _delete(thread):
+        pk = thread.pk
+        if request.param == 'site':
+            url = reverse('thread_delete', kwargs={'fpk': thread.forum_id, 'pk': thread.pk})
+            assert author_client.post(url).status_code == 302
+        else:
+            url = reverse('thread-detail', kwargs={'pk': thread.pk})
+            assert author_client.delete(url).status_code == 204
+        assert not Thread.objects.filter(pk=pk).exists()
+
+    return _delete
+
+
+@pytest.mark.django_db
+def test_deleting_ones_thread_with_others_replies_is_logged(
+    delete_thread, author, moderator, content, add_post, security_log
+):
+    thread, _ = content
+    for _ in range(2):
+        add_post(text='A reply', thread=thread, user=moderator)
+    pk = thread.pk
+
+    delete_thread(thread)
+
+    # The author's own reply isn't counted
+    assert security_log() == [f'thread_deleted user={author.pk} thread={pk} replies=2 ip={IP}']
+
+
+@pytest.mark.django_db
+def test_deleting_ones_thread_without_others_replies_is_not_logged(delete_thread, content, security_log):
+    delete_thread(content[0])
+
+    assert not [line for line in security_log() if line.startswith('thread_deleted')]

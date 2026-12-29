@@ -115,6 +115,10 @@ class Thread(EditMark, LifecycleModelMixin, models.Model):
     def __str__(self):
         return f'Thread: {self.title} - (started by {self.user})'
 
+    def replies_by_others(self):
+        """How many replies go with the thread that its author didn't write."""
+        return self.posts.exclude(user_id=self.user_id).count()
+
     class Meta:
         ordering = ['-added']
         indexes = [GinIndex(THREAD_SEARCH_VECTOR, name='thread_search')]

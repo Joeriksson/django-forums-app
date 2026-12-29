@@ -56,6 +56,15 @@ def log_moderation(request, action, obj):
         )
 
 
+def log_thread_deleted(request, pk, author_id, replies):
+    """
+    Record that an author deleted their own thread, if replies by others went with it:
+    `replies`, counted before. A moderator's deletion is in log_moderation().
+    """
+    if replies and author_id == request.user.pk:
+        log_event('thread_deleted', request, user=author_id, thread=pk, replies=replies)
+
+
 # Refused (also: not logged in) and rate limited
 DENIED_STATUS_CODES = {401, 403, 429}
 

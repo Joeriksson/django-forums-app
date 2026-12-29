@@ -5,7 +5,7 @@ from rest_framework.permissions import DjangoModelPermissions, IsAdminUser, IsAu
 
 from forums.models import Forum, Thread, Post
 from forums.throttling import POSTING_THROTTLES
-from users.audit import log_moderation
+from users.audit import log_moderation, log_thread_deleted
 from users.models import CustomUser
 from .permissions import IsOwnerOrModeratorOrReadOnly
 from .serializers import (
@@ -83,6 +83,11 @@ class ThreadViewSet(PostingLimitMixin, ModerationLogMixin, viewsets.ModelViewSet
         thread = serializer.save(user=self.request.user)
         # Not loaded through the annotated queryset, and has no posts yet
         thread.post_count = 0
+
+    def perform_destroy(self, instance):
+        pk, replies = instance.pk, instance.replies_by_others()
+        super().perform_destroy(instance)
+        log_thread_deleted(self.request, pk, instance.user_id, replies)
 
 
 class PostViewSet(PostingLimitMixin, ModerationLogMixin, viewsets.ModelViewSet):
