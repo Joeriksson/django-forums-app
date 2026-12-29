@@ -51,7 +51,8 @@ class Conversation(models.Model):
         return self.user_high_id if user_id == self.user_low_id else self.user_low_id
 
     def __str__(self):
-        return f'Conversation: {self.user_low} and {self.user_high}'
+        # No members here or below: the admin shows this, e.g. on the page for deleting a user
+        return f'Conversation {self.pk}'
 
     class Meta:
         ordering = ['-updated']
@@ -76,8 +77,8 @@ class Message(models.Model):
     added = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        # Not the text: messages are between the two members
-        return f'Message {self.pk} from {self.sender}'
+        # Nor the text: messages are between the two members
+        return f'Message {self.pk}'
 
     class Meta:
         ordering = ['added', 'id']
@@ -107,7 +108,7 @@ class Block(models.Model):
         )
 
     def __str__(self):
-        return f'Block: {self.blocker} blocks {self.blocked}'
+        return f'Block {self.pk}'
 
     class Meta:
         constraints = [
@@ -178,8 +179,8 @@ class Report(models.Model):
             log_event('reports_deleted', count=deleted)
 
     def __str__(self):
-        # Not the text
-        return f'Report {self.pk} of a message from {self.sender}'
+        # Neither the text nor the members
+        return f'Report {self.pk}'
 
     class Meta:
         # Those not yet handled first, then the newest
