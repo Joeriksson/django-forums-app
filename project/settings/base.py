@@ -305,6 +305,15 @@ ACCOUNT_USER_DISPLAY = 'users.adapters.user_display'
 # login, so an account made without signup (createsuperuser, the admin) confirms at
 # its first one. Invitation and GitHub signups arrive verified.
 ACCOUNT_EMAIL_VERIFICATION = 'mandatory'
+# Changing an account's addresses, or its GitHub connection, asks for the password again
+# (or an app code, or a mailed code), as the two-factor pages do: an open browser isn't enough
+ACCOUNT_REAUTHENTICATION_REQUIRED = True
+# The owner is mailed when the password, the primary address or the two-factor setup
+# changes, and when an address or a GitHub connection is removed or a connection added
+ACCOUNT_EMAIL_NOTIFICATIONS = True
+# A password reset for an address without an account sends nothing. The page says the same
+# either way, so it doesn't tell who is a member
+ACCOUNT_EMAIL_UNKNOWN_ACCOUNTS = False
 # Two-factor login: an authenticator app (TOTP) plus recovery codes. No passkeys.
 MFA_SUPPORTED_TYPES = ['totp', 'recovery_codes']
 # The name authenticator apps show is the site's title (users.adapters.MFAAdapter)

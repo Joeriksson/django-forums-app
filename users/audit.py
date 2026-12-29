@@ -126,6 +126,22 @@ def log_email_changed(request, user, **kwargs):
     log_event('email_changed', request, user=user.pk)
 
 
+# The three below never log the address itself
+@receiver(account_signals.email_added, dispatch_uid='audit_email_added')
+def log_email_added(request, user, **kwargs):
+    log_event('email_added', request, user=user.pk)
+
+
+@receiver(account_signals.email_confirmed, dispatch_uid='audit_email_confirmed')
+def log_email_confirmed(request, email_address, **kwargs):
+    log_event('email_confirmed', request, user=email_address.user_id)
+
+
+@receiver(account_signals.email_removed, dispatch_uid='audit_email_removed')
+def log_email_removed(request, user, **kwargs):
+    log_event('email_removed', request, user=user.pk)
+
+
 @receiver(mfa_signals.authenticator_added, dispatch_uid='audit_mfa_added')
 def log_authenticator_added(request, user, authenticator, **kwargs):
     log_event('mfa_added', request, user=user.pk, type=authenticator.type)

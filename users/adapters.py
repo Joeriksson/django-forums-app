@@ -1,3 +1,5 @@
+import logging
+
 from allauth.account.adapter import DefaultAccountAdapter
 from allauth.core import context as allauth_context
 from allauth.mfa.adapter import DefaultMFAAdapter
@@ -13,6 +15,9 @@ from pages.models import SiteSettings
 
 from .encryption import decrypt_secret, encrypt_secret
 from .models import Invitation
+
+logger = logging.getLogger(__name__)
+
 
 def user_display(user):
     """How allauth names a user (ACCOUNT_USER_DISPLAY): never the username."""
@@ -31,6 +36,16 @@ class AccountAdapter(DefaultAccountAdapter):
         site = copy(get_current_site(allauth_context.request))
         site.name = SiteSettings.load().title
         super().send_mail(template_prefix, email, {'current_site': site, **context})
+
+    def send_notification_mail(self, template_prefix, user, context=None, email=None):
+        """The mail about a change to an account. The change is saved, so it mustn't fail the request."""
+        try:
+            super().send_notification_mail(template_prefix, user, context=context, email=email)
+        except OSError as error:
+            # smtplib's errors are OSErrors too. Only the kind: their text can hold the address
+            logger.error(
+                'Could not send %s to user %s: %s', template_prefix, user.pk, type(error).__name__
+            )
 
     def format_email_subject(self, subject):
         return f'[{SiteSettings.load().title}] {subject}'
