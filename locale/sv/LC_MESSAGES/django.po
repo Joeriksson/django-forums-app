@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: django-forums-app\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 18:26+0000\n"
+"POT-Creation-Date: 2026-12-29 18:28+0000\n"
 "PO-Revision-Date: 2026-10-06 17:30+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -55,6 +55,12 @@ msgstr "Medlem %(id)s"
 #: conversations/views.py
 msgid "You are sending messages too fast. Wait a while and try again."
 msgstr "Du skickar meddelanden för snabbt. Vänta en stund och försök igen."
+
+#: conversations/views.py
+msgid ""
+"You have started too many new conversations today. You can still write to "
+"members you already have a conversation with."
+msgstr "Du har startat för många nya konversationer i dag. Du kan fortfarande skriva till medlemmar som du redan har en konversation med."
 
 #: conversations/views.py
 msgid "The message was reported to the moderators."
@@ -415,7 +421,13 @@ msgid ""
 "account.\n"
 "\n"
 "To confirm this is correct, go to %(activate_url)s\n"
-msgstr "Hej från %(site_name)s!\n\nDu får det här mejlet eftersom någon har angett den här adressen för ett konto.\n\nBekräfta att det stämmer genom att gå till %(activate_url)s\n"
+msgstr ""
+"Hej från %(site_name)s!\n"
+"\n"
+"Du får det här mejlet eftersom någon har angett den här adressen för ett "
+"konto.\n"
+"\n"
+"Bekräfta att det stämmer genom att gå till %(activate_url)s\n"
 
 #: templates/account/email/email_confirmation_message.txt
 #, python-format

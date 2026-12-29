@@ -16,7 +16,12 @@ from django.db.models import Q
 from django.db.models.functions import Lower
 from django.views.generic import FormView, ListView, TemplateView, View
 
-from forums.throttling import MESSAGE_THROTTLES, MemberSearchThrottle, allowed
+from forums.throttling import (
+    MESSAGE_THROTTLES,
+    MemberSearchThrottle,
+    NewConversationThrottle,
+    allowed,
+)
 from notifications.events import conversation_opened
 from notifications.models import Notification
 from pages.models import SiteSettings
@@ -208,10 +213,17 @@ class ConversationDetail(LoginRequiredMixin, FormView):
 
     def form_valid(self, form):
         # Checked here, so a form with errors doesn't count
+        error = None
         if not allowed(self.request, *MESSAGE_THROTTLES):
-            form.add_error(
-                None, gettext('You are sending messages too fast. Wait a while and try again.')
+            error = gettext('You are sending messages too fast. Wait a while and try again.')
+        # No conversation until the first message, whoever sends it
+        elif self.conversation is None and not allowed(self.request, NewConversationThrottle):
+            error = gettext(
+                'You have started too many new conversations today. '
+                'You can still write to members you already have a conversation with.'
             )
+        if error:
+            form.add_error(None, error)
             # The form comes back with the text, to send again later
             return self.render_to_response(self.get_context_data(form=form), status=429)
         try:

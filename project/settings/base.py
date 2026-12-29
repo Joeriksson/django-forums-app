@@ -382,6 +382,8 @@ REST_FRAMEWORK = {
         # Direct messages per user (conversations/views.py)
         'message_burst': '10/min',
         'message_hour': '60/hour',
+        # Those of them that start a conversation
+        'new_conversation': '10/day',
         # Web views: search per user or address, the editor's preview per user
         'search': '20/min',
         # The member search for a new message, which runs while a name is typed

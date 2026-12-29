@@ -41,6 +41,11 @@ class MessageHourThrottle(UserRateThrottle):
     scope = 'message_hour'
 
 
+class NewConversationThrottle(UserRateThrottle):
+    # The first message to a member: each one is mailed, so nobody writes to everyone in a day
+    scope = 'new_conversation'
+
+
 POSTING_THROTTLES = (PostingBurstThrottle, PostingHourThrottle)
 # Direct messages (conversations/views.py) have their own count
 MESSAGE_THROTTLES = (MessageBurstThrottle, MessageHourThrottle)
