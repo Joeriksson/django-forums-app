@@ -1,4 +1,5 @@
 import os
+from datetime import timedelta
 
 from django.conf import settings
 from django.db import models, transaction
@@ -10,6 +11,7 @@ from forums.models import MARKDOWN_HELP, MAX_TEXT_LENGTH
 from notifications.events import message_sent
 from pages.models import SiteSettings
 from project.utils import queue_task
+from users.audit import log_event
 
 from .tasks import send_message_mail_task
 
@@ -163,6 +165,17 @@ class Report(models.Model):
             sent=message.added,
             note=note,
         )
+
+    @classmethod
+    def delete_old(cls):
+        """
+        Delete the reports handled more than REPORT_KEEP_DAYS ago. Nothing is scheduled in
+        production, so the Reports page and each new report call it.
+        """
+        limit = timezone.now() - timedelta(days=settings.REPORT_KEEP_DAYS)
+        deleted, _per_model = cls.objects.filter(handled__lt=limit).delete()
+        if deleted:
+            log_event('reports_deleted', count=deleted)
 
     def __str__(self):
         # Not the text

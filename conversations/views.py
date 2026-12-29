@@ -311,6 +311,7 @@ class ReportMessage(LoginRequiredMixin, FormView):
             sender=self.message.sender_id,
             report=report.pk,
         )
+        Report.delete_old()
         messages.success(self.request, gettext('The message was reported to the moderators.'))
         return self.back()
 
@@ -328,6 +329,10 @@ class ReportList(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     queryset = Report.objects.select_related(
         'reporter__profile', 'sender__profile', 'handled_by__profile'
     )
+
+    def get(self, request, *args, **kwargs):
+        Report.delete_old()
+        return super().get(request, *args, **kwargs)
 
     def get_paginate_by(self, queryset):
         return SiteSettings.for_request(self.request).threads_per_page

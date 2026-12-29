@@ -1,12 +1,14 @@
 """The Reports page: the reported messages, for the moderators, and marking one handled."""
 
 import re
+from datetime import timedelta
 
 import pytest
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group, Permission
 from django.test import Client
 from django.urls import reverse
+from django.utils import timezone
 from pytest_django.asserts import assertContains, assertNotContains, assertRedirects
 
 from conversations.models import Report, send
@@ -166,9 +168,47 @@ def test_the_page_costs_a_fixed_number_of_queries(as_moderator, anna, bo, django
     as_moderator.get(PAGE)
 
     # A logged-in page, with one more for the two-factor check of a privileged account
-    # and one for the menu's number; then the count and the page of reports
-    with django_assert_num_queries(8 + 2 + 2):
+    # and one for the menu's number; then old reports deleted, the count and the page of reports
+    with django_assert_num_queries(8 + 2 + 3):
         as_moderator.get(PAGE)
+
+
+# How long a report is kept
+
+
+@pytest.fixture
+def aged(anna, bo):
+    def _aged(text, handled_days_ago):
+        report = Report.of(send(bo, anna, text), anna)
+        handled = timezone.now() - timedelta(days=handled_days_ago) if handled_days_ago else None
+        long_ago = timezone.now() - timedelta(days=800)
+        Report.objects.filter(pk=report.pk).update(handled=handled, created=long_ago)
+        return report
+
+    return _aged
+
+
+def test_a_report_is_deleted_a_year_after_it_was_handled(as_moderator, aged, security_log):
+    aged('Old', 366)
+    kept = [aged('Handled lately', 364), aged('Never handled', None)]
+
+    resp = as_moderator.get(PAGE)
+
+    assertNotContains(resp, 'Old</p>')
+    assert set(Report.objects.all()) == set(kept)
+    assert [line for line in security_log() if 'reports_deleted' in line] == ['reports_deleted count=1']
+
+    as_moderator.get(PAGE)
+    assert len([line for line in security_log() if 'reports_deleted' in line]) == 1
+
+
+def test_a_new_report_clears_old_ones_too(as_anna, anna, bo, aged):
+    aged('Old', 366)
+    message = send(bo, anna, 'Unkind again')
+
+    as_anna.post(reverse('message_report', kwargs={'pk': bo.pk, 'message_pk': message.pk}), {'note': ''})
+
+    assert Report.objects.get().message == message
 
 
 # Marking as handled

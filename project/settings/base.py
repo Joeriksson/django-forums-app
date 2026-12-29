@@ -342,6 +342,8 @@ SIGNUP_OPEN = env_bool('DJANGO_SIGNUP_OPEN')
 API_ENABLED = env_bool('DJANGO_API_ENABLED')
 # Invitation links (users.Invitation) let one address sign up while signup is closed
 INVITATION_EXPIRY_DAYS = 7
+# A reported message's copy (conversations.Report) is deleted this long after it was handled
+REPORT_KEEP_DAYS = 365
 
 # The site's public address, for links in emails. Production requires DJANGO_SITE_URL;
 # elsewhere it defaults to the development server.
