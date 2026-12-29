@@ -21,6 +21,7 @@ from forums.throttling import (
     MemberSearchThrottle,
     NewConversationThrottle,
     allowed,
+    over_limit,
 )
 from notifications.events import conversation_opened
 from notifications.models import Notification
@@ -214,10 +215,13 @@ class ConversationDetail(LoginRequiredMixin, FormView):
     def form_valid(self, form):
         # Checked here, so a form with errors doesn't count
         error = None
-        if not allowed(self.request, *MESSAGE_THROTTLES):
-            error = gettext('You are sending messages too fast. Wait a while and try again.')
         # No conversation until the first message, whoever sends it
-        elif self.conversation is None and not allowed(self.request, NewConversationThrottle):
+        starts = self.conversation is None
+        # Asked first and counted last, so a message refused by one limit doesn't use up the other
+        no_more = starts and over_limit(self.request, NewConversationThrottle)
+        if not no_more and not allowed(self.request, *MESSAGE_THROTTLES):
+            error = gettext('You are sending messages too fast. Wait a while and try again.')
+        elif no_more or (starts and not allowed(self.request, NewConversationThrottle)):
             error = gettext(
                 'You have started too many new conversations today. '
                 'You can still write to members you already have a conversation with.'

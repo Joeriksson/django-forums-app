@@ -214,6 +214,26 @@ def test_only_so_many_new_conversations_a_day(as_anna, anna, bo, monkeypatch):
     assert [as_anna.post(page(who), {'text': 'More'}).status_code for who in (bo, eva)] == [302, 302]
 
 
+def test_a_refused_new_conversation_leaves_room_for_replies(as_anna, bo, monkeypatch):
+    monkeypatch.setitem(SimpleRateThrottle.THROTTLE_RATES, 'message_burst', '2/min')
+    monkeypatch.setitem(SimpleRateThrottle.THROTTLE_RATES, 'new_conversation', '1/day')
+    cia = add_member('cia')
+
+    # The refused one doesn't count as a message
+    sent = [as_anna.post(page(who), {'text': 'Hi'}).status_code for who in (bo, cia, bo, bo)]
+    assert sent == [302, 429, 302, 429]
+
+
+def test_a_message_sent_too_fast_does_not_count_as_a_new_conversation(as_anna, bo, monkeypatch):
+    monkeypatch.setitem(SimpleRateThrottle.THROTTLE_RATES, 'message_burst', '1/min')
+    monkeypatch.setitem(SimpleRateThrottle.THROTTLE_RATES, 'new_conversation', '2/day')
+    cia = add_member('cia')
+    assert [as_anna.post(page(who), {'text': 'Hi'}).status_code for who in (bo, cia)] == [302, 429]
+
+    monkeypatch.setitem(SimpleRateThrottle.THROTTLE_RATES, 'message_burst', '9/min')
+    assert as_anna.post(page(cia), {'text': 'Hi'}).status_code == 302
+
+
 def test_the_page_costs_a_fixed_number_of_queries(as_anna, anna, bo, django_assert_num_queries):
     for n in range(6):
         send(bo if n % 2 else anna, anna if n % 2 else bo, f'Message {n}')

@@ -57,6 +57,14 @@ def allowed(request, *throttles):
     return all([throttle().allow_request(request, None) for throttle in throttles])
 
 
+def over_limit(request, throttle_class):
+    """Whether one more would be refused, without counting this one."""
+    throttle = throttle_class()
+    # Called for a request within the limit, to save it
+    throttle.throttle_success = lambda: True
+    return not throttle.allow_request(request, None)
+
+
 def posting_allowed(request):
     """Count one new thread or post for the user; False when that is over a limit."""
     return allowed(request, *POSTING_THROTTLES)
