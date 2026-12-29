@@ -23,7 +23,7 @@ urlpatterns = [
     # path('admin/', include('admin_honeypot.urls', namespace='admin_honeypot')),
     # user management
     path(
-        'accounts/invite/<str:key>/',
+        'accounts/invite/<slug:key>/',
         user_views.accept_invitation,
         name='accept_invitation',
     ),

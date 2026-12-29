@@ -122,6 +122,16 @@ def test_unknown_link_is_invalid(client):
     assertTemplateUsed(resp, 'account/invitation_invalid.html')
 
 
+@pytest.mark.django_db
+def test_a_link_with_a_character_no_key_has_is_not_found(client):
+    assert client.get('/accounts/invite/a%00b/').status_code == 404
+
+
+def test_every_character_of_a_key_fits_the_link():
+    # token_urlsafe's alphabet: letters, digits, - and _
+    assert reverse('accept_invitation', args=['Az09-_']) == '/accounts/invite/Az09-_/'
+
+
 @pytest.mark.parametrize(
     'change',
     [
