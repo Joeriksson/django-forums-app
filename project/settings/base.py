@@ -427,6 +427,9 @@ CACHES = {
         'VERSION': 2,
         'OPTIONS': {
             'CLIENT_CLASS': 'django_redis.client.DefaultClient',
+            # Seconds: a Redis that doesn't answer mustn't hold every request
+            'SOCKET_CONNECT_TIMEOUT': 2,
+            'SOCKET_TIMEOUT': 2,
             # Not the default, pickle: reading a pickled value can run code, so whoever
             # could write to Redis could run code in the web process. The cache only
             # holds rate-limit counters (lists of timestamps), which JSON can store.

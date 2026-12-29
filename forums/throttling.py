@@ -7,7 +7,13 @@ also a flood of mail. The website and the API share the counters: they are DRF
 throttles, which the web views use through `posting_allowed`.
 """
 
+import logging
+
+from django_redis.exceptions import ConnectionInterrupted
+from redis.exceptions import RedisError
 from rest_framework.throttling import UserRateThrottle
+
+logger = logging.getLogger(__name__)
 
 
 class PostingBurstThrottle(UserRateThrottle):
@@ -52,9 +58,17 @@ MESSAGE_THROTTLES = (MessageBurstThrottle, MessageHourThrottle)
 
 
 def allowed(request, *throttles):
-    """Count the request against each throttle; False when that is over a limit."""
-    # Every throttle gets to count, as in DRF's own check
-    return all([throttle().allow_request(request, None) for throttle in throttles])
+    """
+    Count the request against each throttle; False when that is over a limit. While Redis
+    is down nothing can be counted: the member's request is let through, since refusing it
+    would lose the text. The login limits (allauth) do stay closed.
+    """
+    try:
+        # Every throttle gets to count, as in DRF's own check
+        return all([throttle().allow_request(request, None) for throttle in throttles])
+    except (ConnectionInterrupted, RedisError):
+        logger.exception('Redis cannot be reached: a request was let through without its limit')
+        return True
 
 
 def over_limit(request, throttle_class):
@@ -62,7 +76,11 @@ def over_limit(request, throttle_class):
     throttle = throttle_class()
     # Called for a request within the limit, to save it
     throttle.throttle_success = lambda: True
-    return not throttle.allow_request(request, None)
+    try:
+        return not throttle.allow_request(request, None)
+    except (ConnectionInterrupted, RedisError):
+        # As in allowed(), which logs it
+        return False
 
 
 def posting_allowed(request):

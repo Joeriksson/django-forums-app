@@ -94,18 +94,37 @@ def test_error_mail_has_no_values_from_a_visitors_form(db, cache_down, visitor, 
     [
         ('/accounts/password/change/', 'oldpassword'),
         ('/accounts/reauthenticate/', 'password'),
-        ('/forums/preview/', 'text'),
-        ('/messages/{other}/', 'text'),
     ],
 )
 def test_error_mail_has_no_values_from_a_members_form(cache_down, visitor, member, url, field):
-    other = User.objects.create_user(username='bo', email='bo@example.com', password='x')
     visitor.force_login(member)
 
-    resp = visitor.post(url.format(other=other.pk), {field: TYPED})
+    resp = visitor.post(url, {field: TYPED})
 
     assert resp.status_code == 500
     assert_mailed_without_values(field)
+
+
+# These go on without Redis (forums/throttling.py), so something else fails
+@pytest.mark.parametrize(
+    'url, broken',
+    [
+        ('/forums/preview/', 'forums.views.render_markdown'),
+        ('/messages/{other}/', 'conversations.views.send'),
+    ],
+)
+def test_error_mail_has_no_values_from_a_members_text(visitor, member, monkeypatch, url, broken):
+    def fail(*args, **kwargs):
+        raise RuntimeError('Broken')
+
+    monkeypatch.setattr(broken, fail)
+    other = User.objects.create_user(username='bo', email='bo@example.com', password='x')
+    visitor.force_login(member)
+
+    resp = visitor.post(url.format(other=other.pk), {'text': TYPED})
+
+    assert resp.status_code == 500
+    assert_mailed_without_values('text')
 
 
 def test_a_form_that_is_too_large_is_still_reported(db, visitor):

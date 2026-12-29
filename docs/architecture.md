@@ -15,7 +15,7 @@
 
 ## The services
 
-gunicorn serves the site, with static files from WhiteNoise. PostgreSQL holds the data. Redis is the cache behind the rate limits and the broker for Celery, whose worker sends the mail. If Redis can't be reached when a mail is queued, the error is logged and the post is still saved, without that mail.
+gunicorn serves the site, with static files from WhiteNoise. PostgreSQL holds the data. Redis is the cache behind the rate limits and the broker for Celery, whose worker sends the mail. If Redis can't be reached when a mail is queued, the error is logged and the post is still saved, without that mail. The limits on posting and searching are off meanwhile, while login, signup and password reset fail rather than run without theirs.
 
 ## Notifications and mail
 
