@@ -60,8 +60,10 @@ class Notification(models.Model):
         )
 
     def __str__(self):
-        where = self.thread or self.conversation
-        return f'Notification: {self.kind} in {where} ({self.count}) for {self.user}'
+        if self.kind == self.Kind.MESSAGE:
+            # The admin shows this: not who writes to whom
+            return f'Notification {self.pk}: {self.kind}'
+        return f'Notification: {self.kind} in {self.thread} ({self.count}) for {self.user}'
 
     class Meta:
         ordering = ['read', '-updated']
