@@ -30,7 +30,7 @@ Changes made to someone else's thread or reply are written to the [security log]
 
 ## Reported messages
 
-Direct messages are read only by the two members, and they aren't in the admin. The receiver of a message can report it, which keeps a copy for the moderators. Those with the permission see *Reports* in the user menu, with the number waiting: the copied message, the two members and the reporter's note, and nothing else of the conversation. *Mark as handled* records who and when, and a report is deleted a year after that. Nobody is mailed about a report.
+Direct messages are read only by the two members, and they aren't in the admin. The receiver of a message can report it, which keeps a copy for the moderators. Those with the permission see *Reports* in the user menu, with the number waiting: the copied message, the two members and the reporter's note, and nothing else of the conversation. *Mark as handled* records who and when, and a report is deleted a year after that. A moderator doesn't see reports about their own messages, but a superuser sees every report: with a single moderator, make sure somebody else is a superuser. Nobody is mailed about a report.
 
 ## Site settings
 
