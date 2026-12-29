@@ -25,7 +25,7 @@
                     <time datetime="{{ message.added|date:'c' }}" title="{{ message.added }}">{{ message.added|when }}</time>
                 </header>
                 <div class="post__body">
-                    <div class="prose">{{ message.text|render_markdown }}</div>
+                    <div class="prose">{{ message.text|render_markdown_without_images }}</div>
                     {% if message.sender_id != user.id %}
                         <div class="post__foot">
                             {% if message.reported %}
@@ -58,7 +58,7 @@
                 <button class="button" type="submit">{% translate 'Send' %}</button>
             </div>
         </form>
-        {% include 'forums/_editor.html' %}
+        {% include 'forums/_editor.html' with images='no' %}
     {% endif %}
 
     <div class="conversation-foot">

@@ -440,4 +440,5 @@ class MarkdownPreview(LoginRequiredMixin, View):
         # Longer than a thread or post may be: it couldn't be saved either
         if len(text) > MAX_TEXT_LENGTH:
             return HttpResponseBadRequest(gettext('The text is too long.'))
-        return HttpResponse(render_markdown(text))
+        # The conversation page asks for it without images, as a message is shown
+        return HttpResponse(render_markdown(text, images=request.GET.get('images') != 'no'))
