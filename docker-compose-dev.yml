@@ -13,8 +13,9 @@ services:
     # gunicorn project.wsgi -b 0.0.0.0:8000
     volumes:
       - .:/code
+    # This machine only: without the address Docker opens the port to the whole network
     ports:
-      - 8000:8000
+      - 127.0.0.1:8000:8000
     depends_on:
       - db
       - redis
@@ -25,11 +26,11 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data/
     ports:
-      - 5432:5432
+      - 127.0.0.1:5432:5432
   redis:
     image: redis:8.12.2-alpine
     ports:
-    - 6379:6379
+    - 127.0.0.1:6379:6379
   celery:
     env_file: .env
     build: *build
