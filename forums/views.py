@@ -30,7 +30,7 @@ from .models import MAX_TEXT_LENGTH, Forum, Thread, Post, UpVote, Subscription
 from .throttling import PreviewThrottle, SearchThrottle, allowed, posting_allowed
 from notifications.events import thread_opened
 from pages.models import SiteSettings
-from users.audit import log_moderation
+from users.audit import log_moderation, log_thread_deleted
 
 
 class ForumsList(LoginRequiredMixin, ListView):
@@ -253,9 +253,11 @@ class ThreadDelete(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
     def form_valid(self, form):
         # The id is gone from the object once it is deleted
         pk = self.object.pk
+        replies = self.object.replies_by_others()
         response = super().form_valid(form)
         self.object.pk = pk
         log_moderation(self.request, 'delete', self.object)
+        log_thread_deleted(self.request, pk, self.object.user_id, replies)
         return response
 
     def get_success_url(self):

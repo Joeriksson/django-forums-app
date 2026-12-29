@@ -354,6 +354,7 @@ The **security log** is the `security` logger: one line per event, `event key=va
 
 - `users/audit.py`: signal receivers for login, logout, failed login, signup, password changes, email addresses added, confirmed, removed or made primary (without the address), two-factor changes and wrong codes; `DeniedRequestLogMiddleware` logs every 401, 403 and 429 response; `log_moderation(request, action, obj)` logs a change to a thread or post by someone other than its author
 - Moderation is logged by `ThreadUpdate`, `ThreadDelete`, `PostUpdate`, `PostDelete` (`forums/views.py`) and `ModerationLogMixin` (`api/views.py`): a new view that edits or deletes other users' content must call `log_moderation` too
+- An author who deletes their own thread with replies by others in it: `thread_deleted` with the thread's id and the number of those replies (`log_thread_deleted`, called by the same views)
 - Direct messages: a member blocking or unblocking another, reporting a message (`report`, with the report's id) and a moderator marking a report handled (`report_handled`) (`conversations/views.py`); never the messages themselves
 - Invitations: created and resent (`users/admin.py`), used (`users/models.py`), invalid link (`users/views.py`)
 - `remove_mfa` logs itself; other changes in the Django admin are only in the admin's history
