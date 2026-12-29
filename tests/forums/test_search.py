@@ -207,7 +207,23 @@ def test_forum_list_shows_plain_titles(client, house):
 
 
 @pytest.mark.django_db
-def test_author_list_names_members_and_tells_twins_apart(client, anna, bo, add_user):
+def test_author_list_has_only_members_who_have_written_something(
+    client, anna, bo, add_user, house, add_thread, add_post
+):
+    quiet = add_user('quiet', 'quiet@example.com', 'testpass123')
+    add_post('A reply', add_thread('A thread', 'Text', house, anna), bo)
+
+    authors = [value for value, _name in search(client).context['form'].fields['author'].choices]
+
+    assert sorted(authors[1:]) == sorted([anna.pk, bo.pk])
+    # Nor does the address tell of the others
+    assert search(client, author=quiet.pk).context['form'].errors['author']
+
+
+@pytest.mark.django_db
+def test_author_list_names_members_and_tells_twins_apart(client, anna, bo, house, add_thread):
+    add_thread('One', 'Text', house, anna)
+    add_thread('Two', 'Text', house, bo)
     for user in (anna, bo):
         user.profile.first_name, user.profile.last_name = 'Anna', 'Berg'
         user.profile.save()

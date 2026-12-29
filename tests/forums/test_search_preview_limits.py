@@ -38,7 +38,9 @@ def test_refused_search_does_not_query_threads_and_posts(client, rates, anna):
     with CaptureQueriesContext(connection) as queries:
         assert search(client).status_code == 429
 
-    assert not [q['sql'] for q in queries if 'forums_post' in q['sql'] or 'forums_thread' in q['sql']]
+    # The author list asks who has written something; the words are not searched for
+    assert not [q['sql'] for q in queries if 'to_tsvector' in q['sql']]
+    assert len([q for q in queries if 'forums_post' in q['sql']]) == 1
 
 
 @pytest.mark.django_db
