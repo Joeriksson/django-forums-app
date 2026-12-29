@@ -107,7 +107,7 @@ project/           # Django project settings and configuration
   urls.py          # Root URL configuration
   error_reports.py # The error mails to DJANGO_ADMINS: no form values, at most 10 an hour per process
   utils.py         # send_mail helper (BCC via the configured email backend), queue_task, site_language
-  middleware.py    # ContentSecurityPolicyMiddleware: the CSP header from SECURE_CSP; SiteLanguageMiddleware: the page's language
+  middleware.py    # ContentSecurityPolicyMiddleware: the CSP header from SECURE_CSP; EmbeddedRequestMiddleware: refuses pages loaded as an image; SiteLanguageMiddleware: the page's language
 
 forums/            # Core app — Forum, Thread, Post, UpVote, Subscription, UserProfile models
   models.py        # All core models; a django-lifecycle hook on Post sends the notifications
@@ -484,6 +484,7 @@ The pages use hand-written CSS: no Bootstrap, no jQuery, no icon font, nothing f
 ## Architecture Notes
 
 - **Content Security Policy**: `project/middleware.py` adds the header to every response from `SECURE_CSP` in `base.py` (enforced; `DJANGO_CSP_REPORT_ONLY=true` moves the policy to `SECURE_CSP_REPORT_ONLY`, which only reports in the browser console). Scripts, styles and fonts from our own origin only (nothing comes from a CDN), `data:` and `https:` images, GitHub as a form target (the login redirect), no framing, and no `'unsafe-inline'`. Anything loaded from another site (a font, a CDN, an embedded frame) must be added to `_CSP` or browsers block it; `tests/test_csp.py` fails if a project template loads a script, style, image or frame from another site. The settings are named like Django 6's built-in CSP support, which replaces the middleware at that upgrade. Known and accepted: Django's debug 404 page and DRF's browsable API page each lose an inline style. The tests don't run a browser: after changing the policy or adding scripts, open the pages and look for violations in the console
+- **Embedded requests**: a post may show an image from any `https` address, also a page of this site, which every reader's browser would then open as that reader. `EmbeddedRequestMiddleware`, right after WhiteNoise, answers 404 when `Sec-Fetch-Dest` is something other than `document`, `empty` (`fetch`) or `script` (the admin's `jsi18n`). So a view can't serve an image, a font or a frame to our own pages: use a static file, or add an exception there. Tests: `tests/test_embedded_requests.py`; they run no browser
 - **No inline code in templates**: no `<script>` without `src`, no `<style>` block, no `style=` or `on...=` attribute (`tests/test_no_inline_code.py` checks the project templates). Scripts and styles go into files under `static/` (`css/base.css` for every page, `css/thread.css` and `js/thread.js` for the thread page, `js/member-search.js` for the member search, `css/editor.css` for the editor); pass values to a script with `data-` attributes, as `_editor.html` does.
 
 - `AUTH_USER_MODEL = 'users.CustomUser'` — always reference `settings.AUTH_USER_MODEL` in ForeignKey, not the model directly
