@@ -166,6 +166,7 @@ def test_the_page_opens_on_the_newest_messages(as_anna, anna, bo, site_settings)
 def test_default_rates():
     assert SimpleRateThrottle.THROTTLE_RATES['message_burst'] == '10/min'
     assert SimpleRateThrottle.THROTTLE_RATES['message_hour'] == '60/hour'
+    assert SimpleRateThrottle.THROTTLE_RATES['new_conversation'] == '10/day'
 
 
 def test_messages_over_the_limit_are_refused_and_the_text_kept(
@@ -195,6 +196,42 @@ def test_a_refused_form_does_not_count_and_posts_have_their_own_limit(
     # A reply in a thread is counted elsewhere
     reply = as_anna.post(reverse('post_add', kwargs={'pk': thread.pk}), {'text': 'A reply'})
     assert reply.status_code == 302
+
+
+def test_only_so_many_new_conversations_a_day(as_anna, anna, bo, monkeypatch):
+    monkeypatch.setitem(SimpleRateThrottle.THROTTLE_RATES, 'new_conversation', '2/day')
+    cia, dan, eva = add_member('cia'), add_member('dan'), add_member('eva')
+    # Someone else started this one, so an answer isn't a new conversation
+    send(eva, anna, 'Hi Anna')
+
+    assert [as_anna.post(page(who), {'text': 'Hi'}).status_code for who in (bo, cia)] == [302, 302]
+    resp = as_anna.post(page(dan), {'text': 'My long message'})
+
+    assertContains(resp, 'started too many new conversations', status_code=429)
+    assertContains(resp, 'My long message', status_code=429)
+    assert Conversation.find(anna, dan) is None
+    # Those that have begun go on
+    assert [as_anna.post(page(who), {'text': 'More'}).status_code for who in (bo, eva)] == [302, 302]
+
+
+def test_a_refused_new_conversation_leaves_room_for_replies(as_anna, bo, monkeypatch):
+    monkeypatch.setitem(SimpleRateThrottle.THROTTLE_RATES, 'message_burst', '2/min')
+    monkeypatch.setitem(SimpleRateThrottle.THROTTLE_RATES, 'new_conversation', '1/day')
+    cia = add_member('cia')
+
+    # The refused one doesn't count as a message
+    sent = [as_anna.post(page(who), {'text': 'Hi'}).status_code for who in (bo, cia, bo, bo)]
+    assert sent == [302, 429, 302, 429]
+
+
+def test_a_message_sent_too_fast_does_not_count_as_a_new_conversation(as_anna, bo, monkeypatch):
+    monkeypatch.setitem(SimpleRateThrottle.THROTTLE_RATES, 'message_burst', '1/min')
+    monkeypatch.setitem(SimpleRateThrottle.THROTTLE_RATES, 'new_conversation', '2/day')
+    cia = add_member('cia')
+    assert [as_anna.post(page(who), {'text': 'Hi'}).status_code for who in (bo, cia)] == [302, 429]
+
+    monkeypatch.setitem(SimpleRateThrottle.THROTTLE_RATES, 'message_burst', '9/min')
+    assert as_anna.post(page(cia), {'text': 'Hi'}).status_code == 302
 
 
 def test_the_page_costs_a_fixed_number_of_queries(as_anna, anna, bo, django_assert_num_queries):

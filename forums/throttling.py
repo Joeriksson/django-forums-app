@@ -41,6 +41,11 @@ class MessageHourThrottle(UserRateThrottle):
     scope = 'message_hour'
 
 
+class NewConversationThrottle(UserRateThrottle):
+    # The first message to a member: each one is mailed, so nobody writes to everyone in a day
+    scope = 'new_conversation'
+
+
 POSTING_THROTTLES = (PostingBurstThrottle, PostingHourThrottle)
 # Direct messages (conversations/views.py) have their own count
 MESSAGE_THROTTLES = (MessageBurstThrottle, MessageHourThrottle)
@@ -50,6 +55,14 @@ def allowed(request, *throttles):
     """Count the request against each throttle; False when that is over a limit."""
     # Every throttle gets to count, as in DRF's own check
     return all([throttle().allow_request(request, None) for throttle in throttles])
+
+
+def over_limit(request, throttle_class):
+    """Whether one more would be refused, without counting this one."""
+    throttle = throttle_class()
+    # Called for a request within the limit, to save it
+    throttle.throttle_success = lambda: True
+    return not throttle.allow_request(request, None)
 
 
 def posting_allowed(request):
