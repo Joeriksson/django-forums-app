@@ -79,7 +79,7 @@ def over_limit(request, throttle_class):
     try:
         return not throttle.allow_request(request, None)
     except (ConnectionInterrupted, RedisError):
-        # As in allowed(), which logs it
+        logger.exception('Redis cannot be reached: a limit was not checked')
         return False
 
 
