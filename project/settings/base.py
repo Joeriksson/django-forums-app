@@ -61,6 +61,8 @@ MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'project.middleware.ContentSecurityPolicyMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
+    # After the static files, which are embedded, and before anything looks at the visitor
+    'project.middleware.EmbeddedRequestMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'project.middleware.SiteLanguageMiddleware',
     # 'django.middleware.cache.UpdateCacheMiddleware',

@@ -7,10 +7,13 @@ Django 6 has this built in (ContentSecurityPolicyMiddleware, SECURE_CSP and
 SECURE_CSP_REPORT_ONLY). The settings here have the same names and shape, so at that
 upgrade this file goes and MIDDLEWARE points at Django's class.
 
+EmbeddedRequestMiddleware refuses a page that is loaded as an image or other embedded file.
+
 SiteLanguageMiddleware picks the language of a page.
 """
 
 from django.conf import settings
+from django.http import HttpResponseNotFound
 from django.urls import reverse
 from django.utils import translation
 
@@ -37,6 +40,29 @@ class ContentSecurityPolicyMiddleware:
             if policy and header not in response:
                 response[header] = build_policy(policy)
         return response
+
+
+class EmbeddedRequestMiddleware:
+    """
+    Members can put images from any https address in a post, this site's pages included.
+    Each reader's browser would then open that page with the reader's own login: mark a
+    thread read, use up searches. Browsers say in Sec-Fetch-Dest what a request is for,
+    so only pages and our scripts' requests get further. The site's own images are static
+    files, which WhiteNoise has answered before this. Without the header (older browsers)
+    a request goes through.
+    """
+
+    # empty: fetch() in our scripts. script: the admin's translations (jsi18n)
+    ALLOWED = {'document', 'empty', 'script'}
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        if request.headers.get('Sec-Fetch-Dest', 'document') not in self.ALLOWED:
+            # Not kept: the same address may be opened as a page later
+            return HttpResponseNotFound(headers={'Cache-Control': 'no-store'})
+        return self.get_response(request)
 
 
 class SiteLanguageMiddleware:
