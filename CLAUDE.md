@@ -105,6 +105,7 @@ project/           # Django project settings and configuration
     production.py  # Production settings
   celery.py        # Celery app definition
   urls.py          # Root URL configuration
+  error_reports.py # The error mails to DJANGO_ADMINS: no form values, at most 10 an hour per process
   utils.py         # send_mail helper (BCC via the configured email backend), queue_task, site_language
   middleware.py    # ContentSecurityPolicyMiddleware: the CSP header from SECURE_CSP; SiteLanguageMiddleware: the page's language
 
@@ -345,7 +346,7 @@ The Redis cache (`CACHES` in `base.py`) is still used by allauth's rate limits a
 
 ## Logging
 
-`LOGGING` in `base.py` sends everything from INFO up to stdout with a timestamp in UTC (`project.utils.UTCFormatter`: the pages' `TIME_ZONE` would otherwise move the log's clock too); errors are still mailed to `DJANGO_ADMINS`. In production the containers log to the host's journal (`logging: *journald` in `docker-compose-prod.yml`), so logs survive container recreation; retention is set in the server's `journald.conf` (see `docs/deployment-vps.md`).
+`LOGGING` in `base.py` sends everything from INFO up to stdout with a timestamp in UTC (`project.utils.UTCFormatter`: the pages' `TIME_ZONE` would otherwise move the log's clock too); errors from the `django` and `project` loggers are also mailed to `DJANGO_ADMINS` (`project/error_reports.py`): at most 10 an hour per process, counted in memory, while the log has every one, and with the names of a posted form's fields but never their values. In production the containers log to the host's journal (`logging: *journald` in `docker-compose-prod.yml`), so logs survive container recreation; retention is set in the server's `journald.conf` (see `docs/deployment-vps.md`).
 
 The **security log** is the `security` logger: one line per event, `event key=value ...`, with user ids and the client address (the one allauth's rate limits use). Write to it with `users.audit.log_event(event, request, **fields)`; pass text a visitor typed through `quoted()`. Never log passwords, codes, tokens, invitation keys or email addresses of accounts (only the address typed at a failed login).
 
@@ -381,7 +382,7 @@ The **security log** is the `security` logger: one line per event, `event key=va
 | `DJANGO_EMAIL_CONSOLE` | Production only: `true` to print mail to the console instead of SMTP, e.g. for trying out the production compose file locally |
 | `EMAIL_PORT` / `EMAIL_USE_TLS` | Optional SMTP settings (default: `587`, `true` for STARTTLS) |
 | `DEFAULT_FROM_EMAIL` | Optional sender address (default: `EMAIL_HOST_USER`) |
-| `DJANGO_ADMINS` | Optional: comma-separated email addresses that Django's default logging mails the traceback of every 500 when `DEBUG=False`. Empty means no error mails. Addresses only: Django never uses the name, and Django 6 drops the `(name, address)` pairs `base.py` still builds for 5.2 |
+| `DJANGO_ADMINS` | Optional: comma-separated email addresses that get a mail with the traceback of a 500, or about a mail that couldn't be queued, when `DEBUG=False`; at most 10 an hour per process (see *Logging*). Empty means no error mails. Addresses only: Django never uses the name, and Django 6 drops the `(name, address)` pairs `base.py` still builds for 5.2 |
 | `REDIS_URL` | Redis URL (default: `redis://redis:6379/0`). The database number is replaced: cache uses `/0`, Celery uses `/1`. Set automatically by `docker-compose-prod.yml` |
 | `REDIS_LOCALHOST` | Set to `true` when using local Redis |
 | `POSTGRES_PASSWORD` | `docker-compose-prod.yml` only (required): password of the Postgres superuser, for maintenance; the app doesn't use it |

@@ -84,7 +84,7 @@ Copy `.env.example` to `.env` next to `docker-compose-prod.yml` (`cp .env.exampl
 
 | Variable | Default | Notes |
 |---|---|---|
-| `DJANGO_ADMINS` | empty | Email addresses, comma-separated, that get the traceback of every server error (500). Set it: without it you only see errors in the logs |
+| `DJANGO_ADMINS` | empty | Email addresses, comma-separated, that get the traceback of server errors (500), at most 10 mails an hour from each worker process; the logs have every error. Set it: without it you only see errors in the logs |
 | `DEFAULT_FROM_EMAIL` | `EMAIL_HOST_USER` | Must be an address the SMTP account may send from |
 | `EMAIL_PORT` / `EMAIL_USE_TLS` | `587` / `true` | STARTTLS submission |
 | `DJANGO_SECURE_HSTS_SECONDS` | `3600` | See [HSTS](#6-raising-hsts) |
