@@ -22,6 +22,8 @@ You need Docker with Compose and `make`. [uv](https://docs.astral.sh/uv/) on the
 
 3. Open <http://127.0.0.1:8000> and sign in. The first login asks you to confirm your email address: development prints mail to the console, so find the link with `make dev_logs`. The admin is at `/nimda/` by default.
 
+The containers' ports (8000, Postgres 5432, Redis 6379) are open to your own machine only. To look at the site from a phone on the same network, change `127.0.0.1:8000:8000` to `8000:8000` in `docker-compose-dev.yml` and add your machine's address to `ALLOWED_HOSTS` in `project/settings/base.py`, then run `make dev`, which recreates the container with the new port. Afterwards change both back and run `make dev` again: until then the port stays open to the network, past the host's firewall.
+
 | Command | What it does |
 |---|---|
 | `make dev_build` / `make dev` | Build and start the containers / start them |

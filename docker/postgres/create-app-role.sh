@@ -7,8 +7,11 @@
 # files on the server or run programs there.
 set -e
 
-psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname postgres \
-    -v app_password="${POSTGRES_APP_PASSWORD:?Set POSTGRES_APP_PASSWORD in .env}" <<'EOSQL'
+: "${POSTGRES_APP_PASSWORD:?Set POSTGRES_APP_PASSWORD in .env}"
+
+# psql reads the password from the environment: an argument shows in the host's process list
+psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname postgres <<'EOSQL'
+\getenv app_password POSTGRES_APP_PASSWORD
 CREATE ROLE forum LOGIN PASSWORD :'app_password';
 CREATE DATABASE forum OWNER forum;
 -- The superuser's database is not for the app
