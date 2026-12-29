@@ -189,6 +189,16 @@ def test_an_account_deactivated_during_the_wait_gets_no_mail(anna, bo, write, ma
     assert mailoutbox == []
 
 
+def test_a_sender_deactivated_during_the_wait_mails_nobody(anna, bo, write, mailoutbox):
+    message = write(anna, bo)
+    anna.is_active = False
+    anna.save()
+
+    send_message_mail_task(message.pk)
+
+    assert mailoutbox == []
+
+
 def test_a_block_during_the_wait_stops_the_mail(anna, bo, write, mailoutbox):
     message = write(anna, bo)
     Block.objects.create(blocker=bo, blocked=anna)
