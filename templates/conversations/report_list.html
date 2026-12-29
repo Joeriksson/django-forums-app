@@ -31,7 +31,7 @@
                     <time datetime="{{ report.sent|date:'c' }}" title="{{ report.sent }}">{{ report.sent|when }}</time>
                 </header>
                 <div class="post__body">
-                    <div class="prose">{{ report.text|render_markdown }}</div>
+                    <div class="prose">{{ report.text|render_markdown_without_images }}</div>
                 </div>
             </article>
             {% if report.note %}

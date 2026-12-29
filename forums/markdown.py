@@ -20,7 +20,7 @@ def render_image(renderer, tokens, idx, options, env):
     """An image that may not be loaded becomes a link to it, so nothing is fetched unasked."""
     token = tokens[idx]
     url = token.attrGet('src') or ''
-    if is_allowed_image(url):
+    if env.get('images', True) and is_allowed_image(url):
         return renderer.image(tokens, idx, options, env)
     description = renderer.renderInlineAsText(token.children or [], options, env) or url
     return f'<a href="{escape(url)}">{escape(description)}</a>'
@@ -61,8 +61,11 @@ def sanitize(html):
     )
 
 
-def render(text):
-    """Turn a user's Markdown into HTML that is safe to put on a page."""
+def render(text, images=True):
+    """
+    Turn a user's Markdown into HTML that is safe to put on a page. Without `images`
+    each is a link to it: loading one tells its owner who reads the text, and when.
+    """
     if not text:
         return ''
-    return mark_safe(sanitize(_parser.render(text)))
+    return mark_safe(sanitize(_parser.render(text, {'images': images})))

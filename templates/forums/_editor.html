@@ -5,7 +5,7 @@
 <script src="{% static 'js/easymde.min.js' %}"></script>
 {% comment %}The editor's texts: button titles and the preview's messages{% endcomment %}
 <script src="{% static 'js/editor.js' %}"
-        data-preview-url="{% url 'markdown_preview' %}"
+        data-preview-url="{% url 'markdown_preview' %}{% if images %}?images={{ images }}{% endif %}"
         data-bold="{% translate 'Bold' %}"
         data-italic="{% translate 'Italic' %}"
         data-strikethrough="{% translate 'Strikethrough' %}"
