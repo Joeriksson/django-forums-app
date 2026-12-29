@@ -40,7 +40,7 @@
                         <a href="{% url 'mfa_index' %}">{% translate 'Two-factor authentication' %}</a>
                         {% if perms.conversations.view_report %}
                             {% comment %}For the moderators: the reported messages, with how many are waiting{% endcomment %}
-                            {% unhandled_reports as waiting %}
+                            {% unhandled_reports user as waiting %}
                             <a href="{% url 'reports' %}">{% translate 'Reports' %}{% if waiting %} <span class="menu__count">{{ waiting }}</span>{% endif %}</a>
                         {% endif %}
                         <a href="{% url 'account_logout' %}">{% translate 'Sign out' %}</a>

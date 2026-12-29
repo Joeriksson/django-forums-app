@@ -320,19 +320,22 @@ class ReportList(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     """
     The reported messages, for the moderators: those not yet handled first. A report
     shows the one message and who it is between, nothing else of the conversation.
+    One about the moderator's own message is left out.
     A member without the permission gets a 403.
     """
 
     permission_required = 'conversations.view_report'
     template_name = 'conversations/report_list.html'
     context_object_name = 'reports'
-    queryset = Report.objects.select_related(
-        'reporter__profile', 'sender__profile', 'handled_by__profile'
-    )
 
     def get(self, request, *args, **kwargs):
         Report.delete_old()
         return super().get(request, *args, **kwargs)
+
+    def get_queryset(self):
+        return Report.visible_to(self.request.user).select_related(
+            'reporter__profile', 'sender__profile', 'handled_by__profile'
+        )
 
     def get_paginate_by(self, queryset):
         return SiteSettings.for_request(self.request).threads_per_page
@@ -344,7 +347,7 @@ class ReportHandled(LoginRequiredMixin, PermissionRequiredMixin, View):
     permission_required = 'conversations.change_report'
 
     def post(self, request, pk):
-        get_object_or_404(Report, pk=pk)
+        get_object_or_404(Report.visible_to(request.user), pk=pk)
         # Only the first one to press the button is recorded
         handled = Report.objects.filter(pk=pk, handled__isnull=True).update(
             handled=timezone.now(), handled_by=request.user

@@ -274,3 +274,55 @@ def test_members_have_no_reports_in_the_menu_and_pay_no_query(as_anna, report, d
     # Eight for a logged-in page and the member list's one
     with django_assert_num_queries(8 + 1):
         as_anna.get(reverse('conversation_new'))
+
+
+# A report about a moderator
+
+
+@pytest.fixture
+def about_moderator(anna, moderator):
+    return Report.of(send(moderator, anna, 'Unkind from a moderator'), anna)
+
+
+def test_a_moderator_does_not_see_a_report_about_themselves(as_moderator, report, about_moderator):
+    resp = as_moderator.get(PAGE)
+
+    assertNotContains(resp, 'Unkind from a moderator')
+    assertContains(resp, 'unkind')
+    # Nor in the menu's number
+    assert '<span class="menu__count">1</span>' in menu(resp)
+
+
+def test_nor_can_they_mark_it_handled(as_moderator, about_moderator):
+    assert as_moderator.post(handle(about_moderator)).status_code == 404
+
+    about_moderator.refresh_from_db()
+    assert about_moderator.handled is None
+
+
+def test_another_moderator_handles_it(about_moderator, bo, add_totp):
+    bo.groups.add(Group.objects.get(name='Moderators'))
+    add_totp(bo)
+    client = Client()
+    client.force_login(bo)
+
+    assertContains(client.get(PAGE), 'Unkind from a moderator')
+    client.post(handle(about_moderator))
+
+    about_moderator.refresh_from_db()
+    assert about_moderator.handled_by == bo
+
+
+def test_a_superuser_sees_every_report(client, moderator, about_moderator):
+    # With one moderator nobody else would see it
+    moderator.is_superuser = True
+    moderator.save()
+    client.force_login(moderator)
+
+    assertContains(client.get(PAGE), 'Unkind from a moderator')
+
+
+def test_a_report_whose_sender_is_gone_is_still_listed(as_moderator, report, bo):
+    bo.delete()
+
+    assertContains(as_moderator.get(PAGE), 'Deleted account')

@@ -168,6 +168,14 @@ class Report(models.Model):
         )
 
     @classmethod
+    def visible_to(cls, user):
+        """
+        The reports a moderator may see: not those about their own messages. A superuser
+        sees all, or with a single moderator nobody would see a report about them.
+        """
+        return cls.objects.all() if user.is_superuser else cls.objects.exclude(sender=user)
+
+    @classmethod
     def delete_old(cls):
         """
         Delete the reports handled more than REPORT_KEEP_DAYS ago. Nothing is scheduled in
