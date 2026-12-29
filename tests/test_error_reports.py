@@ -1,7 +1,9 @@
 """The mails to ADMINS about errors: what they hold, how many are sent, and which errors send one."""
 
 import logging
+import socket
 import threading
+import time
 
 import pytest
 from django.conf import settings as django_settings
@@ -212,6 +214,19 @@ def test_queue_failures_count_against_the_same_limit(broker_down):
         queue_task(send_welcome_email_task, 'anna@example.com')
 
     assert len(mail.outbox) == 10
+
+
+def test_a_mail_server_that_stops_answering_does_not_hold_the_request(broker_down, settings):
+    # Accepts the connection, then says nothing
+    with socket.create_server(('127.0.0.1', 0)) as server:
+        settings.EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+        settings.EMAIL_HOST, settings.EMAIL_PORT = server.getsockname()
+        settings.EMAIL_TIMEOUT = 0.2
+        started = time.monotonic()
+
+        queue_task(send_welcome_email_task, 'anna@example.com')
+
+    assert time.monotonic() - started < 5
 
 
 def test_our_own_messages_are_printed_once():
