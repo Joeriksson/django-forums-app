@@ -251,6 +251,7 @@ Lines from the `security` logger record who did what, and from which address:
 | `email_added`, `email_confirmed`, `email_removed`, `email_changed` | Changes to an account's email addresses (`email_changed`: another primary address), without the address |
 | `mfa_added`, `mfa_removed`, `mfa_reset`, `mfa_removed_by_command` | Two-factor changes (`mfa_reset`: new recovery codes) |
 | `moderation` | A thread or post was edited or deleted by someone other than its author (`owner`) |
+| `reports_deleted` | Reports of messages handled more than a year ago were deleted (`count`) |
 | `denied` | A request was refused (`status=401` or `403`) or rate limited (`429`) |
 | `invitation_created`, `invitation_resent`, `invitation_used`, `invitation_refused` | Invitations; `refused` is an unknown, expired or used link |
 
