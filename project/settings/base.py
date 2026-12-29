@@ -264,6 +264,7 @@ LOGGING = {
     },
     'filters': {
         'require_debug_false': {'()': 'django.utils.log.RequireDebugFalse'},
+        'error_mail_limit': {'()': 'project.error_reports.ErrorMailLimit'},
     },
     'handlers': {
         'console': {
@@ -273,7 +274,8 @@ LOGGING = {
         },
         'mail_admins': {
             'level': 'ERROR',
-            'filters': ['require_debug_false'],
+            # The limit last, so it only counts errors that would be mailed
+            'filters': ['require_debug_false', 'error_mail_limit'],
             'class': 'django.utils.log.AdminEmailHandler',
         },
     },
@@ -282,8 +284,12 @@ LOGGING = {
         # Replaces Django's default, which also has a console handler: the messages
         # reach the root handler, so they would be printed twice
         'django': {'handlers': ['mail_admins'], 'level': 'INFO'},
+        # Our own errors, such as a mail that can't be queued (project.utils.queue_task)
+        'project': {'handlers': ['mail_admins'], 'level': 'INFO'},
     },
 }
+# What members type into a form stays out of the error mails
+DEFAULT_EXCEPTION_REPORTER_FILTER = 'project.error_reports.NoPostValuesFilter'
 
 ACCOUNT_SESSION_REMEMBER = True
 # Log in with email; sign up with email and one password field (no username)
