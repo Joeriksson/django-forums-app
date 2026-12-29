@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: django-forums-app\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-12 17:31+0000\n"
+"POT-Creation-Date: 2026-12-29 18:26+0000\n"
 "PO-Revision-Date: 2026-10-06 17:30+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -31,10 +31,11 @@ msgstr "text"
 msgid "note to the moderators"
 msgstr "kommentar till moderatorerna"
 
-#: conversations/tasks.py
-#, python-format
-msgid "New message from %(name)s"
-msgstr "Nytt meddelande från %(name)s"
+#: conversations/tasks.py templates/conversations/conversation_detail.html
+#: templates/conversations/conversation_list.html
+#: templates/conversations/member_list.html
+msgid "New message"
+msgstr "Nytt meddelande"
 
 #: conversations/tasks.py
 #, python-format
@@ -243,14 +244,13 @@ msgid "signature"
 msgstr "signatur"
 
 #: forums/tasks.py
-#, python-format
-msgid "New post added by %(name)s"
-msgstr "Nytt inlägg av %(name)s"
+msgid "New post in a thread you subscribe to"
+msgstr "Nytt inlägg i en tråd du bevakar"
 
 #: forums/tasks.py
 #, python-format
-msgid "A new post was added to thread \"%(title)s\""
-msgstr "Ett nytt inlägg har skrivits i tråden \"%(title)s\""
+msgid "%(name)s has added a post to the thread \"%(title)s\""
+msgstr "%(name)s har skrivit ett inlägg i tråden \"%(title)s\""
 
 #: forums/templatetags/when.py
 msgid "just now"
@@ -348,11 +348,6 @@ msgstr "Senaste"
 msgid "Search"
 msgstr "Sök"
 
-#: templates/_base.html templates/conversations/conversation_detail.html
-#: templates/conversations/conversation_list.html
-msgid "Messages"
-msgstr "Meddelanden"
-
 #: templates/_base.html
 msgid "Admin"
 msgstr "Admin"
@@ -382,13 +377,18 @@ msgstr "Anmälningar"
 msgid "Sign out"
 msgstr "Logga ut"
 
-#: templates/_base.html templates/notifications/notification_list.html
-msgid "Notifications"
-msgstr "Aviseringar"
+#: templates/_base.html templates/conversations/conversation_detail.html
+#: templates/conversations/conversation_list.html
+msgid "Messages"
+msgstr "Meddelanden"
 
 #: templates/_base.html
 msgid "Unread:"
 msgstr "Olästa:"
+
+#: templates/_base.html templates/notifications/notification_list.html
+msgid "Notifications"
+msgstr "Aviseringar"
 
 #: templates/_base.html templates/home.html
 msgid "Sign in"
@@ -411,17 +411,11 @@ msgstr "Språk"
 msgid ""
 "Hi from %(site_name)s!\n"
 "\n"
-"You're receiving this e-mail because user %(user_display)s has given yours "
-"as an e-mail address to connect their account.\n"
+"You're receiving this e-mail because someone has given this address for an "
+"account.\n"
 "\n"
 "To confirm this is correct, go to %(activate_url)s\n"
-msgstr ""
-"Hej från %(site_name)s!\n"
-"\n"
-"Du får det här mejlet eftersom användaren %(user_display)s har angett din e-"
-"postadress för sitt konto.\n"
-"\n"
-"Bekräfta att det stämmer genom att gå till %(activate_url)s\n"
+msgstr "Hej från %(site_name)s!\n\nDu får det här mejlet eftersom någon har angett den här adressen för ett konto.\n\nBekräfta att det stämmer genom att gå till %(activate_url)s\n"
 
 #: templates/account/email/email_confirmation_message.txt
 #, python-format
@@ -544,12 +538,6 @@ msgstr ""
 #: templates/conversations/conversation_detail.html
 msgid "You can't send messages to this member."
 msgstr "Du kan inte skicka meddelanden till den här medlemmen."
-
-#: templates/conversations/conversation_detail.html
-#: templates/conversations/conversation_list.html
-#: templates/conversations/member_list.html
-msgid "New message"
-msgstr "Nytt meddelande"
 
 #: templates/conversations/conversation_detail.html
 msgid "Send"

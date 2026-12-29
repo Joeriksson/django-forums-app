@@ -60,8 +60,11 @@ def send_notifications_task(post_id):
 
     # The mail is for all subscribers: the site's language, also for "Member <id>"
     with site_language():
-        subject = gettext('New post added by %(name)s') % {'name': post.user.display_name}
-        added = gettext('A new post was added to thread "%(title)s"') % {'title': post.thread.title}
+        subject = gettext('New post in a thread you subscribe to')
+        added = gettext('%(name)s has added a post to the thread "%(title)s"') % {
+            'name': post.user.mail_name,
+            'title': post.thread.title,
+        }
         url = gettext('Url: %(url)s') % {'url': full_url}
 
     text_content = f'{added} \n\n{url} \n\n'

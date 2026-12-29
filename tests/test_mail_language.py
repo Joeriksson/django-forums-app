@@ -60,8 +60,8 @@ def test_notification_mail_is_in_the_site_language(tagged, reply, reply_with_mai
 
     message = mail.outbox[0]
     # "Member <id>" is a text too
-    assert message.subject == f'<en>New post added by <en>Member {author.pk}'
-    assert '<en>A new post was added to thread "A thread"' in message.body
+    assert message.subject == '<en>New post in a thread you subscribe to'
+    assert f'<en><en>Member {author.pk} has added a post to the thread "A thread"' in message.body
     assert f'<en>Url: https://forum.example.com/forums/thread/{thread.pk}?page=1#post-{post.pk}' in message.body
 
 
@@ -70,7 +70,7 @@ def test_notification_mail_follows_a_swedish_site(tagged, reply, reply_with_mail
 
     reply_with_mail(*reply)
 
-    assert mail.outbox[0].subject.startswith('<sv>New post added by <sv>Member ')
+    assert mail.outbox[0].subject.startswith('<sv>New post in a thread')
 
 
 @pytest.mark.django_db

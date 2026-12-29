@@ -147,7 +147,7 @@ def test_notification_names_the_author_by_display_name(
     reply_with_mail(thread, anna)
 
     (message,) = mailoutbox
-    assert message.subject == f'New post added by Member {anna.pk}'
+    assert f'Member {anna.pk} has added a post' in message.body
     assert 'anna.berg' not in message.subject + message.body
 
 

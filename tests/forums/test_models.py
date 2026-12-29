@@ -66,8 +66,7 @@ def test_notify_subscribers_excludes_post_author(
     assert notification_calls == [(post.pk, 300)]
     (message,) = mailoutbox
     # The name others see, not the username (derived from the email address)
-    assert message.subject == f'New post added by Member {author.pk}'
-    assert 'A new post was added to thread "Test Thread"' in message.body
+    assert f'Member {author.pk} has added a post to the thread "Test Thread"' in message.body
     # Built from DJANGO_SITE_URL, like invitation links: the reply on its page
     assert f'Url: https://forum.example.com/forums/thread/{thread.id}?page=1#post-{post.pk}' in message.body
     # Exact list: no author, no duplicates

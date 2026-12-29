@@ -99,7 +99,7 @@ def test_the_mail_names_the_sender_and_links_to_the_conversation(anna, bo, write
     mail = mailoutbox[0]
     assert mail.bcc == ['bo@example.com']
     assert mail.to == []
-    assert mail.subject.endswith(f'New message from Member {anna.pk}')
+    assert mail.subject == 'New message'
     assert f'Member {anna.pk} has sent you a message.' in mail.body
     assert f"{settings.SITE_URL}{reverse('conversation', kwargs={'pk': anna.pk})}" in mail.body
     # A link, never the text; and never the sender's username or address
@@ -119,7 +119,8 @@ def test_the_mail_is_in_the_site_language(anna, bo, write, mailoutbox, monkeypat
     with translation.override('sv'):
         send_message_mail_task(message.pk)
 
-    assert '<en>New message from <en>Member' in mailoutbox[0].subject
+    assert '<en>New message' in mailoutbox[0].subject
+    assert '<en>Member' in mailoutbox[0].body
     assert '<sv>' not in mailoutbox[0].subject + mailoutbox[0].body
 
 
