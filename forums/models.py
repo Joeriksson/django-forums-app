@@ -208,6 +208,8 @@ class UserProfile(models.Model):
     web_site = models.URLField(_('web site'), blank=True)
     github_url = models.URLField(_('github url'), blank=True)
     signature = models.TextField(_('signature'), max_length=MAX_SIGNATURE_LENGTH, blank=True)
+    # Read by conversations/tasks.py; the envelope in the header shows new messages either way
+    message_mails = models.BooleanField(_('mail me about new direct messages'), default=True)
 
 
 class UpVote(models.Model):

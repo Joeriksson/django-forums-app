@@ -102,6 +102,7 @@ class UserProfileForm(forms.ModelForm):
             'web_site',
             'github_url',
             'signature',
+            'message_mails',
         )
 
     def __init__(self, *args, **kwargs):

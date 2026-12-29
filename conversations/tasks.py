@@ -33,8 +33,9 @@ def send_message_mail_task(message_id):
         return
 
     receiver_id = message.conversation.other_id(message.sender_id)
-    # Only to an active account, and only to an address its owner has confirmed
-    email_addresses = list(
+    # Only to an active account and a confirmed address, and unless the member has turned
+    # these mails off. One row, or none
+    receiver = (
         Notification.objects.filter(
             user_id=receiver_id,
             message=message,
@@ -42,11 +43,12 @@ def send_message_mail_task(message_id):
             user__is_active=True,
             user__emailaddress__verified=True,
             user__emailaddress__email__iexact=F('user__email'),
+            user__profile__message_mails=True,
         )
-        .values_list('user__email', flat=True)
-        .distinct()
+        .values_list('user__email', 'user__profile')
+        .first()
     )
-    if not email_addresses:
+    if receiver is None:
         return
     # Blocked during the wait: the receiver wants nothing more from the sender
     if Block.objects.filter(blocker_id=receiver_id, blocked_id=message.sender_id).exists():
@@ -54,11 +56,14 @@ def send_message_mail_task(message_id):
 
     conversation_url = reverse('conversation', kwargs={'pk': message.sender_id})
     full_url = f'{settings.SITE_URL}{conversation_url}'
+    email, profile_id = receiver
+    profile_url = f"{settings.SITE_URL}{reverse('user_profile_edit', args=(profile_id,))}"
 
     # The site's language, also for "Member <id>": a worker has no other
     with site_language():
         subject = gettext('New message')
         told = gettext('%(name)s has sent you a message.') % {'name': message.sender.mail_name}
         url = gettext('Url: %(url)s') % {'url': full_url}
+        turn_off = gettext('Turn these mails off on your profile: %(url)s') % {'url': profile_url}
 
-    send_mail(subject, settings.DEFAULT_FROM_EMAIL, email_addresses, f'{told} \n\n{url} \n\n')
+    send_mail(subject, settings.DEFAULT_FROM_EMAIL, [email], f'{told} \n\n{url} \n\n{turn_off} \n')
