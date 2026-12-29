@@ -46,13 +46,16 @@ def test_a_thread_and_a_reply_are_saved(client, thread, caplog):
     assert len(errors) == 2
 
 
-def test_a_message_is_sent(client):
+def test_a_message_is_sent(client, caplog):
     other = get_user_model().objects.create_user(username='o', email='o@example.com', password='x')
 
     resp = client.post(reverse('conversation', kwargs={'pk': other.pk}), {'text': 'Hello'})
 
     assert resp.status_code == 302
     assert Message.objects.get().text == 'Hello'
+    # Each check that couldn't be made: asked whether a new conversation is allowed, the
+    # message counted, the conversation counted
+    assert len([r for r in caplog.records if r.name == 'forums.throttling']) == 3
 
 
 def test_searching_and_the_preview_work(client, thread):
