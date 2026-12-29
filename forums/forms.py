@@ -7,7 +7,7 @@ from django.utils.translation import gettext, gettext_lazy as _
 
 from users.names import NameMixin
 
-from .models import Forum, UserProfile
+from .models import Forum, Post, Thread, UserProfile
 
 
 class SearchForm(forms.Form):
@@ -70,8 +70,15 @@ class SearchForm(forms.Form):
 
 
 def author_choices():
-    """Members by the name others see; members with the same name get their number too."""
-    users = list(get_user_model().objects.filter(is_active=True).select_related('profile'))
+    """
+    Members who have written something, by the name others see; members with the same
+    name get their number too. The others aren't listed: their names are on no page.
+    """
+    own = {'user': models.OuterRef('pk')}
+    has_written = models.Exists(Thread.objects.filter(**own)) | models.Exists(Post.objects.filter(**own))
+    users = list(
+        get_user_model().objects.filter(has_written, is_active=True).select_related('profile')
+    )
     names = [user.display_name for user in users]
     counts = Counter(names)
     numbered = gettext('%(name)s (member %(id)s)')
