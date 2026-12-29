@@ -59,7 +59,7 @@ services:
     logging: *journald
     restart: unless-stopped
   redis:
-    image: redis:8.12-alpine
+    image: redis:8.12.2-alpine
     # The password goes into a config file inside the container, not onto the command
     # line, where `ps` on the host would show it. Without the image's entrypoint nothing
     # switches to the redis user, hence `user`.

@@ -46,7 +46,7 @@ jobs:
           - 5432:5432
 
       redis:
-        image: redis:8.12-alpine
+        image: redis:8.12.2-alpine
         options: >-
           --health-cmd "redis-cli ping"
           --health-interval 10s
@@ -93,7 +93,7 @@ jobs:
         docker network create prod
         docker run -d --name db --network prod \
           -e POSTGRES_PASSWORD=ci-superuser -e POSTGRES_APP_PASSWORD=ci-app \
-          -v "$PWD/docker/postgres:/docker-entrypoint-initdb.d:ro" postgres:16.15
+          -v "$PWD/docker/postgres:/docker-entrypoint-initdb.d:ro" postgres:16.16
     # Fake values only: the checks need no Redis or real secrets
     - name: Start the image with production settings
       run: >-
