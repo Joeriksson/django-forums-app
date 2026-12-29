@@ -10,6 +10,7 @@ from django.utils.translation import gettext, gettext_lazy
 from forums.models import UserProfile
 
 from .models import Invitation
+from .names import NameMixin
 from .security import has_second_factor
 
 
@@ -86,7 +87,7 @@ def name_field(name, required, help_text=''):
     )
 
 
-class InvitedSignupForm(SignupForm):
+class InvitedSignupForm(NameMixin, SignupForm):
     """
     allauth's signup form (ACCOUNT_FORMS), with the name others will see: a member has
     one from the start, instead of "Member <id>". With an invitation, the address is fixed.

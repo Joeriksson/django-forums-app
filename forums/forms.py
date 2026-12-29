@@ -5,6 +5,8 @@ from django.contrib.auth import get_user_model
 from django.db import models
 from django.utils.translation import gettext, gettext_lazy as _
 
+from users.names import NameMixin
+
 from .models import Forum, UserProfile
 
 
@@ -89,7 +91,7 @@ def https_url_formfield(db_field, **kwargs):
     return db_field.formfield(**kwargs)
 
 
-class UserProfileForm(forms.ModelForm):
+class UserProfileForm(NameMixin, forms.ModelForm):
     class Meta:
         model = UserProfile
         formfield_callback = https_url_formfield
