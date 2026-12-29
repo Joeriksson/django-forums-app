@@ -48,7 +48,7 @@ Settings that can change without a restart are in the admin: see [Site settings]
 | `EMAIL_USE_TLS` | `true` | STARTTLS |
 | `DEFAULT_FROM_EMAIL` | `EMAIL_HOST_USER` | The sender address |
 | `DJANGO_EMAIL_CONSOLE` | `false` | Production: print mail to the logs instead, for trying the stack out locally |
-| `DJANGO_ADMINS` | | Comma-separated addresses that get the traceback of every server error. Empty means no error mails |
+| `DJANGO_ADMINS` | | Comma-separated addresses that get the traceback of server errors, at most 10 mails an hour from each process (the log has every error). Empty means no error mails |
 
 ## The production compose file
 
