@@ -9,6 +9,7 @@ from django.db.models.functions import Lower
 from django.dispatch import receiver
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.text import Truncator
 from django.utils.translation import gettext
 
 from django_lifecycle import AFTER_CREATE, LifecycleModelMixin, hook
@@ -50,6 +51,14 @@ class CustomUser(LifecycleModelMixin, AbstractUser):
         derives it from the email address, which is nobody else's business.
         """
         return self.profile_name or gettext('Member %(id)s') % {'id': self.pk}
+
+    @property
+    def mail_name(self):
+        """
+        The display name for the text of a mail, never its subject: members choose it,
+        and a long one could read as a message from the site itself, link included.
+        """
+        return Truncator(self.display_name).chars(40)
 
     @property
     def monogram(self):

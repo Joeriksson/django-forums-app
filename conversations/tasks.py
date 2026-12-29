@@ -57,9 +57,8 @@ def send_message_mail_task(message_id):
 
     # The site's language, also for "Member <id>": a worker has no other
     with site_language():
-        name = message.sender.display_name
-        subject = gettext('New message from %(name)s') % {'name': name}
-        told = gettext('%(name)s has sent you a message.') % {'name': name}
+        subject = gettext('New message')
+        told = gettext('%(name)s has sent you a message.') % {'name': message.sender.mail_name}
         url = gettext('Url: %(url)s') % {'url': full_url}
 
     send_mail(subject, settings.DEFAULT_FROM_EMAIL, email_addresses, f'{told} \n\n{url} \n\n')
