@@ -144,6 +144,21 @@ def test_subscribe_post_toggles(client, add_user, thread_with_post):
 
 
 @pytest.mark.django_db
+def test_subscribing_twice_at_once_subscribes_once(client, add_user, thread_with_post, monkeypatch):
+    thread, _ = thread_with_post
+    reader = add_user('reader', 'reader@email.com', 'testpass123')
+    client.force_login(reader)
+    # A double click: the other request subscribes just after this one found nothing to delete
+    Subscription.objects.create(thread=thread, user=reader)
+    monkeypatch.setattr('django.db.models.query.QuerySet.delete', lambda queryset: (0, {}))
+
+    resp = client.post(notify_url(thread))
+
+    assert resp.status_code == 302
+    assert Subscription.objects.filter(thread=thread, user=reader).count() == 1
+
+
+@pytest.mark.django_db
 def test_subscribe_missing_thread_returns_404(client, add_user):
     reader = add_user('reader', 'reader@email.com', 'testpass123')
     client.force_login(reader)
