@@ -109,6 +109,8 @@ def test_smtp_with_host_and_credentials(load_production):
     assert production.EMAIL_BACKEND == 'django.core.mail.backends.smtp.EmailBackend'
     assert production.EMAIL_HOST == 'smtp.example.com'
     assert production.EMAIL_PORT == 587
+    # A mail server that stops answering must not hold a request or a task for good
+    assert production.EMAIL_TIMEOUT == 15
     assert production.EMAIL_USE_TLS is True
     assert production.EMAIL_HOST_USER == 'forum@example.com'
     assert production.EMAIL_HOST_PASSWORD == 'smtp-token'

@@ -55,6 +55,9 @@ if _site_url.scheme != 'https' or not _site_url.netloc or _site_url.path or _sit
 EMAIL_HOST = os.environ.get('EMAIL_HOST', '')
 EMAIL_PORT = int(os.environ.get('EMAIL_PORT', 587))
 EMAIL_USE_TLS = env_bool('EMAIL_USE_TLS', True)
+# Seconds to wait for the mail server at each step. Error mails are sent during the request,
+# and without a limit a server that stops answering would hold it for good.
+EMAIL_TIMEOUT = 15
 EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
 EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
 if EMAIL_HOST and EMAIL_HOST_USER and EMAIL_HOST_PASSWORD:
