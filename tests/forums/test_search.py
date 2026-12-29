@@ -354,15 +354,14 @@ def test_markup_kept_in_an_excerpt_is_escaped(client, anna, house, add_thread):
 
 @pytest.mark.django_db
 def test_marker_characters_typed_by_a_member_make_no_tags(client, anna, house, add_thread):
-    from forums.search import START, STOP
-
-    add_thread('Odd one', f'A pelican and {START}evil{STOP} text', house, anna)
+    # As characters, and as references that only the Markdown turns into them
+    text = 'A pelican and \ue000evil\ue001 or &#xE000;evil&#xE001; or &#57344;evil text'
+    add_thread('Odd one', text, house, anna)
 
     content = search(client, q='pelican').content.decode()
 
-    assert content.count('<mark>') == 1
+    assert content.count('<mark>') == content.count('</mark>') == 1
     assert '<mark>pelican</mark>' in content
-    assert START not in content and STOP not in content
 
 
 @pytest.mark.django_db
