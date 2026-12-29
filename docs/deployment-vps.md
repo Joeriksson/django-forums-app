@@ -247,7 +247,8 @@ Lines from the `security` logger record who did what, and from which address:
 | `login`, `logout`, `signup` | A user logged in (after the two-factor code, if any), logged out, or signed up |
 | `login_failed` | Wrong address or password, with the address that was typed |
 | `mfa_failed` | Wrong two-factor code |
-| `password_set`, `password_changed`, `password_reset`, `email_changed` | Account changes |
+| `password_set`, `password_changed`, `password_reset` | Password changes |
+| `email_added`, `email_confirmed`, `email_removed`, `email_changed` | Changes to an account's email addresses (`email_changed`: another primary address), without the address |
 | `mfa_added`, `mfa_removed`, `mfa_reset`, `mfa_removed_by_command` | Two-factor changes (`mfa_reset`: new recovery codes) |
 | `moderation` | A thread or post was edited or deleted by someone other than its author (`owner`) |
 | `denied` | A request was refused (`status=401` or `403`) or rate limited (`429`) |
