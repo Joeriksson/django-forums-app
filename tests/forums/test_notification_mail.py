@@ -137,6 +137,18 @@ def test_no_mail_to_an_account_deactivated_during_the_wait(thread, author, subsc
     assert mailoutbox == []
 
 
+def test_no_mail_about_a_reply_whose_author_was_deactivated_during_the_wait(
+    thread, author, subscriber, reply, mailoutbox
+):
+    post = reply(thread, author)
+    author.is_active = False
+    author.save()
+
+    send_notifications_task(post.pk)
+
+    assert mailoutbox == []
+
+
 # One mail until the member has been there
 
 def test_the_replies_that_follow_send_no_mail(thread, author, reply, mailoutbox):

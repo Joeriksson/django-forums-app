@@ -28,6 +28,9 @@ def send_notifications_task(post_id):
     # Deleted while the mail waited
     if post is None:
         return
+    # Deactivated during the wait, for what they wrote perhaps: the site mails nothing for them
+    if not post.user.is_active:
+        return
 
     # Only to active accounts, and only to an address its owner has confirmed
     email_addresses = list(

@@ -28,6 +28,9 @@ def send_message_mail_task(message_id):
     # Gone with an account while the mail waited
     if message is None:
         return
+    # Deactivated during the wait, for what they wrote perhaps: the site mails nothing for them
+    if not message.sender.is_active:
+        return
 
     receiver_id = message.conversation.other_id(message.sender_id)
     # Only to an active account, and only to an address its owner has confirmed

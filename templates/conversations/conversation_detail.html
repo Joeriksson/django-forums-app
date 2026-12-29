@@ -44,9 +44,9 @@
         {% include 'forums/_pages.html' with request=request page=messages_page label=pages_label previous=earlier_label next=later_label only %}
     </section>
 
-    {% if blocked_by_me %}
+    {% if blocked_by_me and other.is_active %}
         <p class="note">{% blocktranslate with name=other.display_name %}You have blocked {{ name }}. Unblock to write to each other again.{% endblocktranslate %}</p>
-    {% elif blocked %}
+    {% elif not can_send %}
         <p class="note">{% translate "You can't send messages to this member." %}</p>
     {% else %}
         <h2 class="replies__heading">{% translate 'New message' %}</h2>

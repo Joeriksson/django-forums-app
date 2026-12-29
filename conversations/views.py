@@ -27,11 +27,15 @@ from .models import Block, Blocked, Conversation, Message, Report, send
 
 
 def other_member(request, pk):
-    """The member a conversation's address names: someone else, with an active account."""
-    other = get_object_or_404(
-        get_user_model().objects.select_related('profile'), pk=pk, is_active=True
-    )
+    """
+    The member a conversation's address names: someone else, with an active account. One
+    whose account is deactivated only if the two have a conversation, so that what they
+    wrote can still be read, reported and blocked.
+    """
+    other = get_object_or_404(get_user_model().objects.select_related('profile'), pk=pk)
     if other == request.user:
+        raise Http404
+    if not other.is_active and Conversation.find(request.user, other) is None:
         raise Http404
     return other
 
@@ -146,7 +150,8 @@ class MemberList(LoginRequiredMixin, TemplateView):
 class ConversationDetail(LoginRequiredMixin, FormView):
     """
     The member's messages with one other member, oldest first, and the form for the
-    next one, unless one of them has blocked the other. The address names the other member, so it can only show the reader's own
+    next one, unless one of them has blocked the other or the other's account is
+    deactivated. The address names the other member, so it can only show the reader's own
     conversation, and one that hasn't started yet is an empty page: nothing is saved
     before the first message.
     """
@@ -174,7 +179,7 @@ class ConversationDetail(LoginRequiredMixin, FormView):
 
     def post(self, request, *args, **kwargs):
         # Before the form, so a refused message doesn't count against the sending limit
-        if self.blockers:
+        if self.blockers or not self.other.is_active:
             raise PermissionDenied
         return super().post(request, *args, **kwargs)
 
@@ -182,7 +187,7 @@ class ConversationDetail(LoginRequiredMixin, FormView):
         context = super().get_context_data(**kwargs)
         context['other'] = self.other
         # Either one's block stops the messages; only one's own is told and can be undone
-        context['blocked'] = bool(self.blockers)
+        context['can_send'] = not self.blockers and self.other.is_active
         context['blocked_by_me'] = self.request.user.pk in self.blockers
         # One page of messages with each sender and profile in the same query
         # and whether it was reported
